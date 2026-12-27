@@ -1,0 +1,118 @@
+/* ==========================================================================
+   Nyaveller’s Tavern: motion. Works with src/motion.js.
+   Off under reduced motion and when body has .velvet-calm.
+   Only transform and opacity animate, apart from the one-off color change.
+   ========================================================================== */
+
+/* Injected layers: inert, and invisible until something below shows them */
+.vm-glow, .vm-motes { display: none; }
+
+body.velvet-ui-active .vm-burst {
+    position: fixed;
+    z-index: calc(var(--v-z-bar) + 5);
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    color: var(--v-fav);
+}
+body.velvet-ui-active .vm-burst span { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; }
+body.velvet-ui-active .vm-burst svg { display: block; width: 16px; height: 16px; }
+
+/* A soft light under the cursor; .vm-sheen is moved to the pointer's position */
+body.velvet-ui-active .vm-sheen {
+    position: absolute;
+    left: -170px;
+    top: -170px;
+    z-index: 1;
+    width: 340px;
+    height: 340px;
+    opacity: 0;
+    pointer-events: none;
+    background: radial-gradient(closest-side, oklch(0.9 calc(var(--cc, 0.02) * 0.5) var(--ch, 285) / 0.17), oklch(0.9 calc(var(--cc, 0.02) * 0.5) var(--ch, 285) / 0.06) 50%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* ---------- View changes: becoming displayed restarts these ---------- */
+    body.velvet-ui-active:not(.velvet-calm) .vv-page,
+    body.velvet-ui-active:not(.velvet-calm) #velvet-settings { animation: vm-view 300ms var(--v-ease) backwards; }
+    body.velvet-ui-active.velvet-view-chat:not(.velvet-calm) #sheld { animation: vm-view 320ms var(--v-ease) backwards; }
+    body.velvet-ui-active.velvet-view-chat:not(.velvet-calm) #velvet-chat-topbar { animation: vm-fade 260ms ease-out backwards; }
+
+    /* shell.css keeps the library displayed, unseen, under pages it does not know about. Really hide it
+       there, so it cannot show through the character page and so coming back to it counts as a change. */
+    body.velvet-ui-active.velvet-ui-active.velvet-ui-active.velvet-ui-active:is(.velvet-view-profile, .velvet-view-chats, .velvet-view-discover):not(.velvet-calm) #velvet-home { display: none; }
+
+    /* ---------- Somebody new: their color comes in gently ---------- */
+    body.velvet-ui-active.vm-recolor:not(.velvet-calm),
+    body.velvet-ui-active.vm-recolor:not(.velvet-calm) :is(#send_form, #velvet-chat-topbar, #velvet-reply-bar, #velvet-rail, #velvet-bottom-nav, #velvet-panel, .vs-copy, .vv-tabs),
+    body.velvet-ui-active.vm-recolor:not(.velvet-calm) :is(#send_form, #velvet-chat-topbar, #velvet-reply-bar, #velvet-rail, #velvet-bottom-nav, #velvet-panel, .vs-copy, .vv-tabs) :is(button, .menu_button, #send_but, h1, h2, h3) {
+        transition: background-color 500ms ease-out, border-color 500ms ease-out, color 500ms ease-out, box-shadow 500ms ease-out !important;
+    }
+
+    /* ---------- Press ---------- */
+    body.velvet-ui-active:not(.velvet-calm) .vm-press { transform: scale(0.965); transition: transform 110ms ease-out; }
+    @media (hover: none) {
+        body.velvet-ui-active:not(.velvet-calm) :is(.vv-card, .vd-card, .vv-recent, .vv-mini):not(.vm-press) { transition: transform 320ms var(--v-ease); }
+        body.velvet-ui-active:not(.velvet-calm) :is(.vv-card, .vv-card-hit, .vd-card, .vv-recent, .vv-mini) { -webkit-tap-highlight-color: transparent; }
+    }
+
+    /* ---------- Character page ---------- */
+
+    /* The page lets the motes behind it through; the picture layer stays chat-only */
+    body.velvet-ui-active.velvet-view-profile.velvet-backdrop-glow:not(.velvet-calm) #velvet-profile { background: transparent; }
+    body.velvet-ui-active.velvet-view-profile.velvet-backdrop-glow:not(.velvet-calm) #velvet-backdrop { display: block; position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; background: var(--v-bg); }
+    body.velvet-ui-active.velvet-view-profile #velvet-backdrop > img,
+    body.velvet-ui-active.velvet-view-profile #velvet-backdrop::after { display: none; }
+
+    /* ---------- Motes ---------- */
+    body.velvet-ui-active:not(.velvet-calm) .vm-motes { display: block; position: absolute; inset: 0; z-index: 1; opacity: 0.7; pointer-events: none; transition: opacity 900ms ease; }
+    body.velvet-ui-active.velvet-generating .vm-motes { opacity: 1; }
+    body.velvet-ui-active .vm-motes i {
+        position: absolute;
+        width: var(--size);
+        height: var(--size);
+        border-radius: 50%;
+        background: radial-gradient(closest-side, var(--v-accent-text), color-mix(in oklab, var(--v-accent) 60%, transparent) 45%, transparent);
+        opacity: 0;
+        animation: vm-mote var(--time) linear var(--delay) infinite;
+    }
+    @media (max-width: 639px) { body.velvet-ui-active .vm-motes i:nth-child(n + 12) { display: none; } }
+
+    /* ---------- Composer while a reply is being written ---------- */
+    body.velvet-ui-active #send_form { position: relative; isolation: isolate; }
+    body.velvet-ui-active:not(.velvet-calm) .vm-glow { display: block; position: absolute; inset: -1px; z-index: -1; border-radius: 23px; opacity: 0; pointer-events: none; transition: opacity 600ms ease; }
+    body.velvet-ui-active.velvet-generating .vm-glow { opacity: 1; }
+    body.velvet-ui-active .vm-glow i {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        box-shadow: 0 0 0 1px var(--v-accent-ring), 0 0 24px 2px var(--v-accent-border);
+        animation: vm-breathe 2.8s ease-in-out infinite alternate paused;
+    }
+    body.velvet-ui-active.velvet-generating .vm-glow i { animation-play-state: running; }
+
+    body.velvet-ui-active.vm-asleep :is(.vm-motes i, .vm-glow i, .vv-profile-wash) { animation-play-state: paused !important; }
+}
+
+@keyframes vm-view {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes vm-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes vm-breathe {
+    from { opacity: 0.25; }
+    to { opacity: 0.85; }
+}
+
+@keyframes vm-mote {
+    0% { opacity: 0; transform: none; }
+    18% { opacity: var(--peak); }
+    50% { transform: translate(var(--dx), calc(var(--dy) * 0.5)); }
+    78% { opacity: var(--peak); }
+    100% { opacity: 0; transform: translate(calc(var(--dx) * 0.3), var(--dy)); }
+}

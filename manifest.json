@@ -1,0 +1,17 @@
+{
+    "display_name": "Nyaveller’s Tavern",
+    "description": "A calm, modern look for SillyTavern on computers and phones: a picture library, an easy first start, simple and full modes, and an optional character browser.",
+    "loading_order": 20,
+    "requires": [],
+    "optional": [],
+    "js": "index.js",
+    "css": "style.css",
+    "author": "Nyaveller",
+    "version": "1.0.0",
+    "homePage": "https://github.com/Nyaveller/nyavellers-tavern",
+    "minimum_client_version": "1.19.1",
+    "auto_update": false,
+    "hooks": {
+        "clean": "cleanUp"
+    }
+}

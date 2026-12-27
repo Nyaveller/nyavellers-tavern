@@ -1,0 +1,1342 @@
+/* ==========================================================================
+   Nyaveller’s Tavern — Distraction-Free Chat View, Messages & Composer
+   ========================================================================== */
+
+/* Top Bar */
+body.velvet-ui-active #velvet-chat-topbar {
+    position: fixed;
+    left: var(--v-active-rail-w);
+    right: 0;
+    top: 0;
+    height: var(--velvet-topbar-h);
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 16px;
+    background: var(--v-bg-elevated);
+    border-bottom: 1px solid var(--v-border-subtle);
+    z-index: var(--v-z-bar);
+    min-width: 0;
+}
+
+.velvet-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.velvet-topbar-right,
+.velvet-chat-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+body.velvet-ui-active #velvet-chat-image {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--v-r-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--v-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast);
+}
+
+body.velvet-ui-active #velvet-chat-image .velvet-icon {
+    width: 19px;
+    height: 19px;
+}
+
+body.velvet-ui-active #velvet-chat-image:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+body.velvet-ui-active #velvet-chat-image:active {
+    background: var(--v-surface-active);
+}
+
+body.velvet-ui-active #velvet-chat-image.is-active {
+    background: var(--v-accent-soft);
+    border-color: var(--v-accent-border);
+    color: var(--v-accent-text);
+}
+
+.velvet-icon-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--v-r-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--v-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-icon-btn .velvet-icon {
+    width: 19px;
+    height: 19px;
+}
+
+.velvet-icon-btn:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+.velvet-icon-btn:active {
+    background: var(--v-surface-active);
+}
+
+.velvet-icon-btn.is-active {
+    background: var(--v-accent-soft);
+    border-color: var(--v-accent-border);
+    color: var(--v-accent-text);
+}
+
+#velvet-chat-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    object-fit: cover;
+    object-position: top center;
+    background: var(--v-surface);
+    border: 1px solid var(--v-border);
+    flex-shrink: 0;
+    display: block;
+}
+
+.velvet-chat-identity {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+#velvet-chat-name {
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--v-text-strong);
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#velvet-chat-subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--v-text-muted);
+    line-height: 1.25;
+    text-align: left;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+    align-self: flex-start;
+    transition: color var(--v-t-fast);
+}
+
+button#velvet-chat-subtitle,
+#velvet-chat-subtitle[role="button"] {
+    cursor: pointer;
+}
+
+button#velvet-chat-subtitle:hover,
+#velvet-chat-subtitle[role="button"]:hover {
+    color: var(--v-text-strong);
+    text-decoration: underline;
+    text-decoration-color: var(--v-border-strong);
+    text-underline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+    body.velvet-ui-active #velvet-chat-topbar {
+        padding: 0 8px 0 6px;
+        gap: 6px;
+    }
+
+    .velvet-topbar-left {
+        gap: 8px;
+    }
+
+    .velvet-topbar-right,
+    .velvet-chat-topbar-actions {
+        gap: 2px;
+    }
+
+    .velvet-icon-btn,
+    body.velvet-ui-active #velvet-chat-image {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+/* ==========================================================================
+   Chat Message Scroll Column (#chat)
+   ========================================================================== */
+body.velvet-ui-active.velvet-view-chat #chat {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: 100% !important;
+    padding: 20px clamp(12px, 3vw, 28px) 24px !important;
+    margin: 0 !important;
+    background: transparent !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    text-shadow: none !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    border: 0 !important;
+}
+
+/* Editorial Message Cards */
+body.velvet-ui-active #chat .mes {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    width: 100% !important;
+    max-width: 780px !important;
+    margin: 0 auto 14px !important;
+    padding: 16px 18px !important;
+    border-radius: 16px !important;
+    border: 1px solid var(--v-border-subtle) !important;
+    background: var(--v-surface) !important;
+    box-shadow: none !important;
+    outline: none !important;
+    color: var(--v-text) !important;
+    box-sizing: border-box !important;
+    transition: border-color var(--v-t-fast);
+}
+
+body.velvet-ui-active #chat .mes:hover {
+    border-color: var(--v-border) !important;
+}
+
+body.velvet-ui-active #chat .mes[is_user="true"] {
+    background: var(--v-user-bubble) !important;
+    border-color: var(--v-user-bubble-border) !important;
+}
+
+body.velvet-ui-active #chat .mes[is_system="true"] {
+    background: transparent !important;
+    border-color: transparent !important;
+    padding: 8px 16px !important;
+    color: var(--v-text-muted) !important;
+}
+
+body.velvet-ui-active #chat .mes.selected {
+    background: var(--v-accent-soft) !important;
+    border-color: var(--v-accent-border) !important;
+}
+
+body.velvet-ui-active #chat .mes.last_mes {
+    margin-bottom: 10px !important;
+}
+
+/* Avatars inside messages */
+body.velvet-ui-active #chat .mes .mesAvatarWrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.velvet-ui-active #chat .mes .avatar {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 11px !important;
+    overflow: hidden !important;
+    border: 1px solid var(--v-border) !important;
+    background: var(--v-surface-inset) !important;
+    box-shadow: none !important;
+    outline: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.velvet-ui-active #chat .mes .avatar img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: top center !important;
+    border-radius: 0 !important;
+    display: block !important;
+}
+
+/* Clean Noob Mode: hide technical message metadata unless opted in */
+body.velvet-ui-active:not(.velvet-show-stats) #chat .mes .mesIDDisplay,
+body.velvet-ui-active:not(.velvet-show-stats) #chat .mes .tokenCounterDisplay,
+body.velvet-ui-active:not(.velvet-show-stats) #chat .mes .mes_timer {
+    display: none !important;
+}
+
+body.velvet-ui-active #chat .mes .mesIDDisplay,
+body.velvet-ui-active #chat .mes .tokenCounterDisplay {
+    font-size: 10px;
+    color: var(--v-text-faint);
+    opacity: 1;
+}
+
+body.velvet-ui-active #chat .mes .mes_timer {
+    font-size: 10px;
+    color: var(--v-text-faint);
+}
+
+/* Message body & header */
+body.velvet-ui-active #chat .mes .mes_block {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+}
+
+body.velvet-ui-active #chat .mes .ch_name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding: 0 !important;
+    min-height: 24px;
+}
+
+body.velvet-ui-active #chat .mes .name_text {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em;
+    color: var(--v-text-strong) !important;
+    text-shadow: none !important;
+}
+
+body.velvet-ui-active #chat .mes[is_user="true"] .name_text {
+    color: var(--v-accent-text) !important;
+}
+
+body.velvet-ui-active #chat .mes .timestamp {
+    font-size: 11px !important;
+    color: var(--v-text-faint) !important;
+    margin-left: 6px;
+    font-weight: 400;
+}
+
+/* Crisp Editorial Message Typography */
+body.velvet-ui-active #chat .mes .mes_text {
+    font-family: var(--velvet-chat-font-family, var(--v-font-sans)) !important;
+    font-size: calc(var(--velvet-chat-font-size, 15px) * var(--velvet-chat-font-scale, 1)) !important;
+    line-height: var(--velvet-chat-line-height, 1.68) !important;
+    letter-spacing: var(--velvet-chat-letter-spacing, 0em);
+    font-weight: 400 !important;
+    color: var(--v-text) !important;
+    padding: 2px 0 0 !important;
+    text-shadow: none !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    transition: color var(--v-t-fast);
+}
+
+body.velvet-ui-active #chat .mes .mes_text p {
+    margin: 0 0 0.78em !important;
+}
+
+body.velvet-ui-active #chat .mes .mes_text p:last-child {
+    margin-bottom: 0 !important;
+}
+
+body.velvet-ui-active #chat .mes .mes_text :is(q, em, i, strong, b),
+body.velvet-ui-active .velvet-preview-bubble :is(q, em, i, strong, b) {
+    transition: color var(--v-t-fast);
+}
+
+/* ==========================================================================
+   4 RP Text Color Modes (shared pixel-for-pixel with .velvet-preview-bubble)
+   ========================================================================== */
+
+/* Mode 1 (Default): Tinted Narration */
+body.velvet-ui-active.velvet-rp-tinted-narration :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(em, i),
+body.velvet-ui-active:not(.velvet-rp-vibrant-dialogue):not(.velvet-rp-storybook-gold):not(.velvet-rp-minimal):not(.velvet-rp-character):not(.velvet-rp-neon) :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(em, i) {
+    color: var(--v-narration-tinted) !important;
+    font-style: italic;
+}
+
+body.velvet-ui-active.velvet-rp-tinted-narration :is(#chat .mes .mes_text, .velvet-preview-bubble) q,
+body.velvet-ui-active:not(.velvet-rp-vibrant-dialogue):not(.velvet-rp-storybook-gold):not(.velvet-rp-minimal):not(.velvet-rp-character):not(.velvet-rp-neon) :is(#chat .mes .mes_text, .velvet-preview-bubble) q {
+    color: var(--v-text-strong) !important;
+    font-weight: 500;
+}
+
+body.velvet-ui-active.velvet-rp-tinted-narration :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(strong, b),
+body.velvet-ui-active:not(.velvet-rp-vibrant-dialogue):not(.velvet-rp-storybook-gold):not(.velvet-rp-minimal):not(.velvet-rp-character):not(.velvet-rp-neon) :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(strong, b) {
+    color: var(--v-emphasis) !important;
+    font-weight: 650;
+}
+
+body.velvet-ui-active.velvet-rp-tinted-narration :is(#chat .mes .mes_text, .velvet-preview-bubble) code,
+body.velvet-ui-active:not(.velvet-rp-vibrant-dialogue):not(.velvet-rp-storybook-gold):not(.velvet-rp-minimal):not(.velvet-rp-character):not(.velvet-rp-neon) :is(#chat .mes .mes_text, .velvet-preview-bubble) code {
+    color: var(--v-accent-text);
+    background: var(--v-accent-soft);
+    border: 1px solid var(--v-accent-border);
+}
+
+/* Mode 2: Vibrant Dialogue */
+body.velvet-ui-active.velvet-rp-vibrant-dialogue :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(em, i) {
+    color: var(--v-narration) !important;
+    font-style: italic;
+}
+
+body.velvet-ui-active.velvet-rp-vibrant-dialogue :is(#chat .mes .mes_text, .velvet-preview-bubble) q {
+    color: var(--v-accent-text) !important;
+    font-weight: 500;
+}
+
+body.velvet-ui-active.velvet-rp-vibrant-dialogue :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(strong, b) {
+    color: var(--v-emphasis) !important;
+    font-weight: 650;
+}
+
+/* Mode 3: Storybook Gold */
+body.velvet-ui-active.velvet-rp-storybook-gold :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(em, i) {
+    color: var(--v-narration) !important;
+    font-style: italic;
+}
+
+body.velvet-ui-active.velvet-rp-storybook-gold :is(#chat .mes .mes_text, .velvet-preview-bubble) q {
+    color: var(--v-storybook-gold, #f3d299) !important;
+    font-weight: 500;
+}
+
+body.velvet-ui-active.velvet-rp-storybook-gold :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(strong, b) {
+    color: var(--v-text-strong) !important;
+    font-weight: 650;
+}
+
+/* Mode 4: Minimal */
+body.velvet-ui-active.velvet-rp-minimal :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(em, i) {
+    color: var(--v-narration) !important;
+    font-style: italic;
+}
+
+body.velvet-ui-active.velvet-rp-minimal :is(#chat .mes .mes_text, .velvet-preview-bubble) q {
+    color: var(--v-dialogue) !important;
+    font-weight: 450;
+}
+
+body.velvet-ui-active.velvet-rp-minimal :is(#chat .mes .mes_text, .velvet-preview-bubble) :is(strong, b) {
+    color: var(--v-text-strong) !important;
+    font-weight: 650;
+}
+
+/* Keep italics nested inside dialogue crisp and harmonious */
+body.velvet-ui-active :is(#chat .mes .mes_text, .velvet-preview-bubble) q :is(em, i) {
+    color: inherit !important;
+    font-style: italic;
+}
+
+body.velvet-ui-active :is(#chat .mes .mes_text, .velvet-preview-bubble) q :is(strong, b) {
+    color: inherit !important;
+    font-weight: 700;
+}
+
+body.velvet-ui-active #chat .mes .mes_text a {
+    color: var(--v-accent-text);
+    text-decoration-color: var(--v-accent-border);
+    text-underline-offset: 2px;
+}
+
+body.velvet-ui-active #chat .mes .mes_text blockquote {
+    margin: 10px 0;
+    padding: 8px 14px;
+    border-left: 2px solid var(--v-accent-border);
+    background: rgba(255, 255, 255, 0.025);
+    border-radius: 0 8px 8px 0;
+    color: var(--v-narration);
+}
+
+body.velvet-ui-active #chat .mes .mes_text pre {
+    margin: 10px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface-inset) !important;
+    overflow-x: auto;
+    font-family: var(--v-font-mono);
+    font-size: 0.88em;
+    line-height: 1.5;
+}
+
+body.velvet-ui-active #chat .mes .mes_text code,
+body.velvet-ui-active .velvet-preview-bubble code {
+    font-family: var(--v-font-mono);
+    font-size: 0.88em;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid transparent;
+    color: var(--v-text-strong);
+}
+
+body.velvet-ui-active #chat .mes .mes_text pre code,
+body.velvet-ui-active .velvet-preview-bubble pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+}
+
+body.velvet-ui-active #chat .mes .mes_text hr {
+    border: 0;
+    border-top: 1px solid var(--v-border-subtle);
+    margin: 14px 0;
+    opacity: 1;
+}
+
+/* Inline generated/embedded images */
+body.velvet-ui-active #chat .mes .mes_text img,
+body.velvet-ui-active #chat .mes .mes_img_container img,
+body.velvet-ui-active #chat .mes .mes_img {
+    max-width: 100% !important;
+    max-height: 540px !important;
+    width: auto;
+    height: auto;
+    border-radius: 12px !important;
+    border: 1px solid var(--v-border-subtle);
+    object-fit: contain !important;
+    display: block !important;
+    margin: 12px auto !important;
+    background: var(--v-surface-inset);
+}
+
+/* Collapsible Reasoning Pill */
+body.velvet-ui-active #chat .mes .mes_reasoning_details {
+    margin: 6px 0 12px !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--v-border-subtle) !important;
+    background: var(--v-surface-inset) !important;
+    overflow: hidden;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_summary {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    width: 100% !important;
+    padding: 9px 13px !important;
+    margin: 0 !important;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    transition: background var(--v-t-fast);
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_summary:hover {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_summary::-webkit-details-marker {
+    display: none;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_summary::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    background-color: var(--v-text-muted);
+    opacity: 0.78;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 14px 14px;
+    mask-size: 14px 14px;
+    transition: transform var(--v-t-fast), opacity var(--v-t-fast), background-color var(--v-t-fast);
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_summary:hover::after {
+    opacity: 1;
+    background-color: var(--v-text-strong);
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_details[open] > .mes_reasoning_summary::after {
+    transform: rotate(180deg);
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_details:has(> .mes_reasoning:empty) > .mes_reasoning_summary::after {
+    display: none;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_header_block {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_header {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    position: static !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.35 !important;
+    letter-spacing: 0.005em !important;
+    color: var(--v-text-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100%;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_header_title,
+body.velvet-ui-active #chat .mes .mes_reasoning_summary > span {
+    display: inline-block;
+    margin: 0 !important;
+    padding: 0 2px 0 0 !important;
+    color: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Hide ST's native absolute-positioned FA arrow (it overlapped the label text) */
+body.velvet-ui-active #chat .mes .mes_reasoning_arrow {
+    display: none !important;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning_actions {
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+    margin-left: auto;
+}
+
+body.velvet-ui-active #chat .mes .mes_reasoning {
+    padding: 10px 13px 12px !important;
+    margin: 0 !important;
+    font-size: calc(var(--velvet-chat-font-size) - 1.5px) !important;
+    line-height: 1.58 !important;
+    color: var(--v-text-muted) !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-top: 1px solid var(--v-border-subtle) !important;
+    text-shadow: none !important;
+}
+
+/* Decluttered Message Action Buttons */
+body.velvet-ui-active #chat .mes .mes_buttons,
+body.velvet-ui-active #chat .mes .extraMesButtons {
+    gap: 2px;
+    padding: 0;
+    align-items: center;
+    opacity: 1;
+}
+
+body.velvet-ui-active #chat .mes .mes_button,
+body.velvet-ui-active #chat .mes .extraMesButtons > div {
+    filter: none !important;
+    opacity: 0.9;
+    color: var(--v-text-muted);
+    min-width: 28px;
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    padding: 4px;
+    font-size: 13px;
+    transition: opacity var(--v-t-fast), background var(--v-t-fast), color var(--v-t-fast);
+}
+
+body.velvet-ui-active #chat .mes:hover .mes_button,
+body.velvet-ui-active #chat .mes:focus-within .mes_button,
+body.velvet-ui-active #chat .mes.last_mes .mes_button {
+    opacity: 0.96;
+}
+
+body.velvet-ui-active #chat .mes .mes_button:hover,
+body.velvet-ui-active #chat .mes .extraMesButtons > div:hover {
+    opacity: 1 !important;
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+/* Inline Edit Textarea inside Message */
+body.velvet-ui-active #chat .mes .edit_textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--v-border-strong);
+    background: var(--v-surface-inset);
+    color: var(--v-text-strong);
+    font-family: var(--velvet-chat-font-family, var(--v-font-sans));
+    font-size: calc(var(--velvet-chat-font-size, 15px) * var(--velvet-chat-font-scale, 1));
+    line-height: var(--velvet-chat-line-height, 1.6);
+}
+
+body.velvet-ui-active #chat .mes .mes_edit_buttons {
+    filter: none !important;
+    gap: 6px;
+}
+
+/* Refined Swipe Controls — compact pagination on desktop, thumb-corners on mobile */
+body.velvet-ui-active #chat .mes .swipe_left,
+body.velvet-ui-active #chat .mes .swipe_right {
+    width: 28px !important;
+    height: 28px !important;
+    font-size: 12px !important;
+    border-radius: 50%;
+    border: 1px solid var(--v-border-strong) !important;
+    background: var(--v-surface-hover) !important;
+    color: var(--v-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.94;
+    pointer-events: auto !important;
+    z-index: 5 !important;
+    filter: none !important;
+    box-shadow: var(--v-shadow-sm);
+    transition: opacity var(--v-t-fast), background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast);
+}
+
+body.velvet-ui-active #chat .mes .swipe_left[hidden],
+body.velvet-ui-active #chat .mes .swipe_right[hidden] {
+    pointer-events: none !important;
+}
+
+body.velvet-ui-active #chat .mes .swipe_left:hover,
+body.velvet-ui-active #chat .mes .swipe_right:hover {
+    opacity: 1;
+    background: var(--v-surface-active) !important;
+    border-color: var(--v-border-strong);
+    color: var(--v-text-strong);
+}
+
+body.velvet-ui-active #chat .mes .swipes-counter {
+    font-size: 11px !important;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--v-text-muted) !important;
+    opacity: 1;
+    height: 28px !important;
+    min-width: auto !important;
+    padding: 0 4px !important;
+    margin: 0 !important;
+    align-items: center !important;
+    line-height: 1 !important;
+    text-shadow: none !important;
+}
+
+@media (min-width: 640px) {
+    /* Desktop: compact bottom-right <  1/2  > pagination row via CSS Grid */
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        column-gap: 0;
+        row-gap: 0;
+        align-items: start;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .mesAvatarWrapper {
+        grid-column: 1;
+        grid-row: 1;
+        justify-self: start;
+        margin-right: 13px !important;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .mes_block {
+        grid-column: 2 / -1;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) :is(.for_checkbox, .del_checkbox) {
+        grid-column: 1 / -1;
+    }
+
+    body.velvet-ui-active:not(.swipeAllMessages) #chat .mes:not(.last_mes) .swipe_left,
+    body.velvet-ui-active:not(.swipeAllMessages) #chat .mes:not(.last_mes) .swipeRightBlock,
+    body.velvet-ui-active #chat .mes[is_system="true"] .swipe_left,
+    body.velvet-ui-active #chat .mes[is_system="true"] .swipeRightBlock,
+    body.velvet-ui-active #chat .mes.last_mes:not([is_system="true"]):not(:has(:is(.swipe_left, .swipe_right):not([hidden]))):not(.swipes_visible) .swipe_left,
+    body.velvet-ui-active #chat .mes.last_mes:not([is_system="true"]):not(:has(:is(.swipe_left, .swipe_right):not([hidden]))):not(.swipes_visible) .swipeRightBlock {
+        display: none !important;
+    }
+
+    body.velvet-ui-active #chat .mes.last_mes:not([is_system="true"]):has(:is(.swipe_left, .swipe_right):not([hidden])),
+    body.velvet-ui-active #chat .mes.swipes_visible:not([is_system="true"]) {
+        padding-bottom: 14px !important;
+    }
+
+    body.velvet-ui-active #chat .mes .swipe_left {
+        position: static !important;
+        grid-column: 3;
+        grid-row: 2;
+        align-self: center;
+        justify-self: end;
+        margin: 10px 6px 0 0 !important;
+        flex-flow: row !important;
+    }
+
+    body.velvet-ui-active #chat .mes .swipeRightBlock {
+        position: static !important;
+        grid-column: 4;
+        grid-row: 2;
+        align-self: center;
+        justify-self: end;
+        display: flex !important;
+        flex-direction: row-reverse !important;
+        align-items: center !important;
+        gap: 6px !important;
+        margin: 10px 0 0 !important;
+        z-index: 5 !important;
+        pointer-events: auto;
+    }
+}
+
+@media (max-width: 639px) {
+    body.velvet-ui-active.velvet-view-chat #chat {
+        padding: 12px 10px 18px !important;
+    }
+
+    body.velvet-ui-active #chat .mes {
+        padding: 13px 14px !important;
+        margin-bottom: 10px !important;
+        border-radius: 14px !important;
+    }
+
+    /* Mobile: inline avatar beside author name so prose spans 100% card width */
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) {
+        display: grid;
+        grid-template-columns: 36px minmax(0, 1fr);
+        column-gap: 10px;
+        row-gap: 8px;
+        align-items: center;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .mesAvatarWrapper {
+        grid-column: 1;
+        grid-row: 1;
+        align-self: center;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .mes_block {
+        display: contents !important;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .ch_name {
+        grid-column: 2;
+        grid-row: 1;
+        margin-bottom: 0;
+        align-self: center;
+        min-width: 0;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .ch_name > .flex-container:first-child {
+        flex: 1 1 auto;
+        min-width: 0;
+        flex-wrap: wrap;
+        gap: 2px 6px;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .ch_name .name_text {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        max-width: 100%;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) .mes_block > :not(.ch_name) {
+        grid-column: 1 / -1;
+        min-width: 0;
+        width: 100%;
+    }
+
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) :is(.for_checkbox, .del_checkbox) {
+        grid-column: 1 / -1;
+    }
+
+    body.velvet-ui-active #chat .mes.last_mes:not([is_system="true"]):has(:is(.swipe_left, .swipe_right):not([hidden])),
+    body.velvet-ui-active #chat .mes.swipes_visible:not([is_system="true"]) {
+        padding-bottom: 48px !important;
+    }
+
+    body.velvet-ui-active #chat .mes .swipe_left {
+        position: absolute !important;
+        left: 12px !important;
+        right: auto !important;
+        bottom: 10px !important;
+        flex-flow: row !important;
+    }
+
+    body.velvet-ui-active #chat .mes .swipeRightBlock {
+        position: absolute !important;
+        right: 12px !important;
+        bottom: 10px !important;
+        display: flex !important;
+        flex-direction: row-reverse !important;
+        align-items: center !important;
+        gap: 8px !important;
+        z-index: 5 !important;
+        pointer-events: none;
+    }
+
+    body.velvet-ui-active #chat .mes .swipe_left,
+    body.velvet-ui-active #chat .mes .swipe_right {
+        width: 30px !important;
+        height: 30px !important;
+    }
+
+    body.velvet-ui-active #chat .mes .swipe_right {
+        position: relative !important;
+    }
+
+    /* Expand tap targets to 44x44px while keeping crisp 30px visual circles */
+    body.velvet-ui-active #chat .mes .swipe_left::after,
+    body.velvet-ui-active #chat .mes .swipe_right::after {
+        content: '';
+        position: absolute;
+        inset: -7px;
+    }
+
+    body.velvet-ui-active #chat .mes .swipes-counter {
+        height: 30px !important;
+    }
+
+    body.velvet-ui-active #chat .mes .avatar {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        border-radius: 9px !important;
+    }
+
+    body.velvet-ui-active #chat .mes .mes_buttons {
+        opacity: 1;
+    }
+
+    body.velvet-ui-active #chat .mes .mes_button,
+    body.velvet-ui-active #chat .mes .extraMesButtons > div {
+        opacity: 0.9;
+        min-width: 34px;
+        min-height: 34px;
+    }
+}
+
+/* ==========================================================================
+   Composer Dock (#form_sheld & #send_form)
+   ========================================================================== */
+body.velvet-ui-active.velvet-view-chat #form_sheld {
+    flex: 0 0 auto !important;
+    width: 100% !important;
+    max-width: 812px !important;
+    margin: 0 auto !important;
+    padding: 8px clamp(10px, 3vw, 18px) calc(12px + env(safe-area-inset-bottom, 0px)) !important;
+    background: transparent !important;
+    white-space: normal !important;
+    z-index: 30;
+}
+
+/* Hide cluttered ST & third-party buttons from the composer bar (they live in Tools Sheet) */
+body.velvet-ui-active #send_form #options_button,
+body.velvet-ui-active #send_form #extensionsMenuButton,
+body.velvet-ui-active #send_form #mes_impersonate,
+body.velvet-ui-active #send_form #mes_continue,
+body.velvet-ui-active #send_form #quickPersona {
+    display: none !important;
+}
+
+body.velvet-ui-active #send_form {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    border-radius: 22px !important;
+    border: 1px solid var(--v-border-strong) !important;
+    background: var(--v-surface) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: var(--v-shadow-md) !important;
+    transition: border-color var(--v-t-fast), box-shadow var(--v-t-fast);
+}
+
+body.velvet-ui-active #send_form:has(#send_textarea:focus) {
+    border-color: var(--v-accent-border) !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px var(--v-accent-soft), var(--v-shadow-md) !important;
+}
+
+body.velvet-ui-active #nonQRFormItems {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-end !important;
+    gap: 6px !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+body.velvet-ui-active #leftSendForm,
+body.velvet-ui-active #rightSendForm {
+    display: flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    flex-shrink: 0 !important;
+    flex-wrap: nowrap !important;
+    padding-bottom: 1px;
+}
+
+/* Composer '+' Trigger */
+body.velvet-ui-active #velvet-composer-plus {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--v-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--v-t-fast), color var(--v-t-fast);
+}
+
+body.velvet-ui-active #velvet-composer-plus .velvet-icon {
+    width: 20px;
+    height: 20px;
+}
+
+body.velvet-ui-active #velvet-composer-plus:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+/* Borderless Auto-sizing Textarea (reset ST's clip-path progress bar hack!) */
+body.velvet-ui-active #send_textarea {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    height: auto !important;
+    max-height: 180px !important;
+    padding: 9px 6px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-top: 0 !important;
+    clip-path: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--v-text-strong) !important;
+    font-family: var(--v-font-sans) !important;
+    font-size: 15px !important;
+    line-height: 1.45 !important;
+    text-align: left !important;
+    resize: none !important;
+    text-shadow: none !important;
+}
+
+body.velvet-ui-active #send_textarea::placeholder {
+    color: var(--v-text-faint) !important;
+    text-align: left !important;
+}
+
+@media (max-width: 899px) {
+    body.velvet-ui-active.velvet-view-chat #chat,
+    body.velvet-ui-active #chat {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+    }
+
+    body.velvet-ui-active.velvet-view-chat #chat::-webkit-scrollbar,
+    body.velvet-ui-active #chat::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+    }
+
+    body.velvet-ui-active #send_textarea {
+        font-size: 16px !important; /* Prevents iOS auto-zoom on focus */
+    }
+}
+
+/* Circular Send Button */
+body.velvet-ui-active #send_but {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 50% !important;
+    border: 0 !important;
+    background: var(--v-accent) !important;
+    color: var(--v-on-accent) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    font-size: 15px !important;
+    cursor: pointer !important;
+    opacity: 1 !important;
+    transition: background var(--v-t-fast), transform var(--v-t-fast), opacity var(--v-t-fast);
+}
+
+body.velvet-ui-active #send_but.displayNone {
+    display: none !important;
+}
+
+/* Muted disabled send-button placeholder when disconnected (keeps composer balanced) */
+body.velvet-ui-active:not(.velvet-generating) #rightSendForm:has(#send_but.displayNone):not(:has(#mes_stop[style*="flex"])):not(:has(#mes_stop[style*="block"])) {
+    position: relative;
+}
+
+body.velvet-ui-active:not(.velvet-generating) #rightSendForm:has(#send_but.displayNone):not(:has(#mes_stop[style*="flex"])):not(:has(#mes_stop[style*="block"]))::after {
+    content: '';
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--v-border);
+    background-color: var(--v-surface-active);
+    opacity: 0.72;
+    pointer-events: none;
+    flex-shrink: 0;
+    transition: border-color var(--v-t-fast), background-color var(--v-t-fast), opacity var(--v-t-fast), transform var(--v-t-fast);
+}
+
+body.velvet-ui-active:not(.velvet-generating) #rightSendForm:has(#send_but.displayNone):not(:has(#mes_stop[style*="flex"])):not(:has(#mes_stop[style*="block"]))::before {
+    content: '';
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(calc(-50% - 0.5px));
+    width: 16px;
+    height: 16px;
+    background-color: var(--v-text-faint);
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4Z'/%3E%3Cpath d='M22 2 11 13'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m22 2-7 20-4-9-9-4Z'/%3E%3Cpath d='M22 2 11 13'/%3E%3C/svg%3E");
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 16px 16px;
+    mask-size: 16px 16px;
+    opacity: 0.85;
+    pointer-events: none;
+    z-index: 1;
+    transition: background-color var(--v-t-fast), opacity var(--v-t-fast);
+}
+
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:focus-visible {
+    outline: none;
+}
+
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:hover::after,
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:focus-visible::after {
+    border-color: var(--v-accent-border);
+    background-color: var(--v-surface-hover);
+    opacity: 1;
+}
+
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:focus-visible::after {
+    outline: 2px solid var(--v-accent-ring);
+    outline-offset: 2px;
+}
+
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:hover::before,
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:focus-visible::before {
+    background-color: var(--v-text);
+    opacity: 1;
+}
+
+body.velvet-ui-active:not(.velvet-generating) #send_form.velvet-disconnected #rightSendForm:active::after {
+    transform: scale(0.94);
+}
+
+body.velvet-ui-active #send_form.no-connection #send_textarea {
+    padding: 9px 10px !important;
+    text-align: left !important;
+}
+
+body.velvet-ui-active #send_but:hover {
+    background: var(--v-accent-hover) !important;
+}
+
+body.velvet-ui-active #send_but:active {
+    transform: scale(0.93);
+}
+
+/* Stop Generating Button */
+body.velvet-ui-active #mes_stop {
+    display: none;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 50% !important;
+    border: 1px solid rgba(224, 93, 103, 0.35) !important;
+    background: var(--v-danger-soft) !important;
+    color: var(--v-danger-text) !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    cursor: pointer !important;
+    transition: background var(--v-t-fast);
+}
+
+body.velvet-ui-active #mes_stop:hover {
+    background: rgba(224, 93, 103, 0.24) !important;
+}
+
+body.velvet-ui-active #mes_stop[style*="display: block"],
+body.velvet-ui-active #mes_stop[style*="display: flex"],
+body.velvet-ui-active #mes_stop[style*="display: inline-flex"],
+body.velvet-ui-active.velvet-generating #mes_stop {
+    display: inline-flex !important;
+}
+
+body.velvet-ui-active:not(.velvet-generating) #mes_stop:not([style*="flex"]):not([style*="block"]),
+body.velvet-ui-active #mes_stop[style*="display: none"],
+body.velvet-ui-active #mes_stop.displayNone {
+    display: none !important;
+}
+
+/* Quick Replies Strip (#qr--bar) & GuidedGenerations strip (#gg-action-button-container) */
+body.velvet-ui-active:not(.velvet-show-qr) #qr--bar,
+body.velvet-ui-active:not(.velvet-show-qr) #gg-action-button-container {
+    display: none !important;
+}
+
+body.velvet-ui-active.velvet-show-qr #qr--bar,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    width: 100% !important;
+    padding: 4px 4px 8px !important;
+    margin: 0 0 2px !important;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+}
+
+body.velvet-ui-active.velvet-show-qr #qr--bar::-webkit-scrollbar,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container::-webkit-scrollbar {
+    display: none;
+}
+
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container .gg-menu-buttons-container,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container .gg-regular-buttons-container,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container #gg-qr-container {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    flex-shrink: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+}
+
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container #qr--bar {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    width: auto !important;
+}
+
+body.velvet-ui-active.velvet-show-qr #qr--bar .qr--button,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container .gg-action-button,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container .gg-menu-button {
+    flex-shrink: 0 !important;
+    white-space: nowrap !important;
+    height: 30px !important;
+    padding: 0 12px !important;
+    border-radius: var(--v-r-pill) !important;
+    border: 1px solid var(--v-border) !important;
+    background: var(--v-bg-elevated) !important;
+    color: var(--v-text) !important;
+    font-family: var(--v-font-sans) !important;
+    font-size: 12.5px !important;
+    font-weight: 500 !important;
+    margin: 0 !important;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast);
+}
+
+body.velvet-ui-active.velvet-show-qr #qr--bar .qr--button:hover,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container .gg-action-button:hover,
+body.velvet-ui-active.velvet-show-qr #gg-action-button-container .gg-menu-button:hover {
+    background: var(--v-surface-hover) !important;
+    border-color: var(--v-accent-border) !important;
+    color: var(--v-text-strong) !important;
+}
+
+/* qvink_memory inline summary cards inside chat messages */
+body.velvet-ui-active #chat .mes .qvink_memory_display:empty,
+body.velvet-ui-active #chat .mes .qvink_memory_display:has(> span:only-child:empty) {
+    display: none !important;
+}
+
+body.velvet-ui-active #chat .mes .qvink_memory_display {
+    margin: 10px 0 2px !important;
+    padding: 8px 11px !important;
+    border-radius: 10px !important;
+    border: 1px solid var(--v-border-subtle) !important;
+    background: var(--v-bg-elevated) !important;
+    font-family: var(--v-font-sans) !important;
+    font-size: 12.5px !important;
+    line-height: 1.45 !important;
+}
+
+body.velvet-ui-active #chat .mes .qvink_memory_edit_textarea {
+    margin: 6px 0 0 !important;
+    padding: 8px 10px !important;
+    border-radius: 9px !important;
+    border: 1px solid var(--v-border) !important;
+    background: var(--v-surface) !important;
+    color: var(--v-text-strong) !important;
+    font-family: var(--v-font-sans) !important;
+    font-size: 13px !important;
+}

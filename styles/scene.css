@@ -1,0 +1,161 @@
+/* ==========================================================================
+   Nyaveller’s Tavern: the scene. The character stands behind the chat, messages are dark
+   glass in front of them, and speech, actions and thoughts each have a voice.
+   Loaded last. Markup for the voices comes from src/voices.js.
+   ========================================================================== */
+
+/* ---------- Voices ---------- */
+body.velvet-ui-active {
+    --vt-h: var(--ch, 285);
+    --vt-speech: oklch(0.88 max(var(--cc, 0.1), 0.105) var(--vt-h));
+    --vt-speech-glow: oklch(0.75 0.16 var(--vt-h) / 0.38);
+    --vt-action: oklch(0.79 0.07 calc(var(--vt-h) - 105));
+    --vt-thought: oklch(0.83 0.115 calc(var(--vt-h) + 150));
+    --vt-thought-line: oklch(0.72 0.15 calc(var(--vt-h) + 150));
+    --vt-you: oklch(0.97 0.012 var(--vt-h));
+}
+body.velvet-ui-active.velvet-rp-neon {
+    --vt-speech: #ffd27a;
+    --vt-speech-glow: rgba(255, 176, 60, 0.36);
+    --vt-action: #86b4d6;
+    --vt-thought: #ff9fe0;
+    --vt-thought-line: #ff5fcb;
+}
+
+/* The four older colour modes know nothing of these, so give them a fitting default */
+body.velvet-ui-active .custom-vt-speech { color: var(--v-dialogue); }
+body.velvet-ui-active.velvet-rp-vibrant-dialogue .custom-vt-speech { color: var(--v-accent-text); }
+body.velvet-ui-active.velvet-rp-storybook-gold .custom-vt-speech { color: var(--v-storybook-gold); }
+body.velvet-ui-active span.custom-vt-thought { color: var(--v-narration); font-style: italic; }
+body.velvet-ui-active .custom-vt-ooc { color: var(--v-text-faint) !important; font-size: 0.88em; font-style: normal !important; }
+
+body.velvet-ui-active:is(.velvet-rp-character, .velvet-rp-neon) :is(#chat .mes .mes_text, .velvet-preview-bubble, .vs-line, .vv-opening) {
+    :is(q, .custom-vt-speech) { color: var(--vt-speech) !important; font-weight: 560; font-style: normal; text-shadow: 0 0 22px var(--vt-speech-glow); }
+    q :is(em, i, strong, b), .custom-vt-speech :is(em, i, strong, b) { color: inherit !important; }
+    :is(em, i) { color: var(--v-text-strong) !important; font-style: italic; }
+    :is(strong, b) { color: #fff !important; font-weight: 700; }
+    .custom-vt-action { color: var(--vt-action) !important; font-style: italic; }
+    .custom-vt-thought {
+        color: var(--vt-thought) !important;
+        font-family: 'VelvetBook', Georgia, serif;
+        font-style: italic;
+        font-weight: 420;
+        font-size: 1.02em;
+    }
+    .custom-vt-thought :is(em, i, strong, b) { color: inherit !important; }
+    /* Set apart when a thought has the paragraph to itself */
+    .custom-vt-aside {
+        margin-left: 0;
+        padding: 0.5em 0.9em 0.55em 1em;
+        border-radius: 4px 14px 14px 4px;
+        box-shadow: inset 2.5px 0 0 var(--vt-thought-line);
+        background: linear-gradient(90deg, color-mix(in oklab, var(--vt-thought-line) 17%, transparent), transparent 88%);
+    }
+    .custom-vt-ooc { color: var(--v-text-muted) !important; font-family: var(--v-font-mono); }
+}
+/* Your own lines are white, so you never have to look up who is talking */
+body.velvet-ui-active:is(.velvet-rp-character, .velvet-rp-neon) #chat .mes[is_user="true"] .mes_text :is(q, .custom-vt-speech) { color: var(--vt-you) !important; text-shadow: none; }
+
+/* ---------- The character behind the chat ---------- */
+.vb-figure { display: none; }
+body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait {
+    --v-bg: #050507;
+    --v-bg-elevated: #0a0a0e;
+    background-color: #050507;
+    #velvet-backdrop::after { z-index: 0; background: linear-gradient(rgba(4, 4, 7, 0.62), rgba(4, 4, 7, 0.86)); }
+    #velvet-backdrop .vb-figure { display: block; position: absolute; inset: 0; z-index: 1; overflow: hidden; }
+    #velvet-backdrop .vb-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; filter: none; }
+    #velvet-backdrop .vb-figure::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(4, 4, 7, 0.5), rgba(4, 4, 7, 0.16) 16%, rgba(4, 4, 7, 0.3) 45%, rgba(4, 4, 7, 0.8) 84%, rgba(4, 4, 7, 0.94)); transition: opacity 900ms ease; }
+    .vm-motes { z-index: 2; }
+}
+/* They light up while they are answering */
+body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait.velvet-generating #velvet-backdrop .vb-figure::after { opacity: 0.72; }
+
+/* Wide screens: they stand beside the conversation instead of under it */
+@media (min-width: 1000px) {
+    body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait {
+        --vb-w: min(46vw, 82vh);
+        #velvet-backdrop .vb-figure {
+            inset: 0 var(--panel-w, 0px) 0 auto;
+            width: var(--vb-w);
+            -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 18%, #000 46%);
+            mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.35) 18%, #000 46%);
+            transition: right 240ms var(--v-ease);
+        }
+        #velvet-backdrop .vb-figure::after { background: linear-gradient(rgba(4, 4, 7, 0.34), rgba(4, 4, 7, 0) 18%, rgba(4, 4, 7, 0) 55%, rgba(4, 4, 7, 0.82)); }
+        #sheld { right: calc(var(--panel-w, 0px) + var(--vb-w) * 0.66) !important; }
+    }
+}
+/* With the side panel open there is no room to stand beside the text, so they step behind it */
+@media (min-width: 1240px) and (max-width: 1750px) {
+    body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait.velvet-panel-open {
+        #sheld { right: var(--panel-w, 0px) !important; }
+        #velvet-backdrop .vb-figure { opacity: 0.42; }
+    }
+}
+
+body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait #chat { scrollbar-width: none; }
+
+/* ---------- Scene layout: dark glass ---------- */
+body.velvet-ui-active.velvet-layout-scene {
+    --portrait-w: 44px;
+    --glass: rgba(8, 8, 12, 0.7);
+    --edge: oklch(0.72 max(var(--cc, 0.1), 0.1) var(--ch, 285));
+
+    #chat .mes:not([is_system="true"]) {
+        padding: 15px 19px 17px !important;
+        margin-bottom: 14px !important;
+        border: 1px solid rgba(255, 255, 255, 0.075) !important;
+        border-radius: 6px 22px 22px 22px !important;
+        background: linear-gradient(120deg, color-mix(in oklab, var(--edge) 9%, transparent), transparent 42%), var(--glass) !important;
+        box-shadow: inset 2.5px 0 0 color-mix(in oklab, var(--edge) 75%, transparent), 0 14px 34px rgba(0, 0, 0, 0.36) !important;
+    }
+    #chat .mes[is_user="true"]:not([is_system="true"]) {
+        width: 88% !important;
+        margin-left: auto !important;
+        margin-right: max(0px, calc((100% - var(--chat-w)) / 2)) !important;
+        border-radius: 22px 6px 22px 22px !important;
+        background: linear-gradient(240deg, color-mix(in oklab, var(--v-accent) 24%, transparent), transparent 55%), rgba(12, 11, 18, 0.78) !important;
+        box-shadow: inset -2.5px 0 0 color-mix(in oklab, var(--v-accent) 80%, transparent), 0 14px 34px rgba(0, 0, 0, 0.36) !important;
+    }
+    #chat .mes.selected { outline: 2px solid var(--v-accent-border) !important; }
+    #chat .mes .avatar { width: 44px !important; min-width: 44px !important; height: 44px !important; border-radius: 50% !important; box-shadow: 0 0 0 2px color-mix(in oklab, var(--edge) 70%, transparent), 0 0 22px color-mix(in oklab, var(--edge) 34%, transparent) !important; }
+    #chat .mes[is_user="true"] .avatar { box-shadow: 0 0 0 2px color-mix(in oklab, var(--v-accent) 80%, transparent) !important; }
+    #chat .mes .mesAvatarWrapper { margin-right: 14px !important; }
+    #chat .mes:not([is_user="true"]) .name_text { font-size: 20px !important; letter-spacing: -0.01em; color: oklch(0.93 max(var(--cc, 0.06), 0.06) var(--ch, 285)) !important; text-shadow: 0 0 26px color-mix(in oklab, var(--edge) 70%, transparent) !important; }
+    #chat .mes .mes_text { color: #cfccd8 !important; }
+    #chat .mes .timestamp { color: rgba(255, 255, 255, 0.68) !important; }
+    #chat .mes .mes_button { color: rgba(255, 255, 255, 0.66); }
+
+    &.velvet-view-chat #send_form {
+        background: rgba(9, 9, 13, 0.86) !important;
+        border-color: color-mix(in oklab, var(--edge) 34%, rgba(255, 255, 255, 0.1)) !important;
+        box-shadow: 0 0 34px color-mix(in oklab, var(--edge) 13%, transparent), 0 14px 34px rgba(0, 0, 0, 0.5) !important;
+    }
+    &.velvet-view-chat #velvet-chat-topbar { background: linear-gradient(rgba(4, 4, 7, 0.82), rgba(4, 4, 7, 0.5) 62%, transparent); }
+}
+@media (max-width: 639px) {
+    body.velvet-ui-active.velvet-layout-scene {
+        --glass: rgba(6, 6, 10, 0.75);
+        #chat .mes:not([is_system="true"]) { padding: 12px 14px 15px !important; margin-bottom: 11px !important; }
+        #chat .mes[is_user="true"]:not([is_system="true"]) { width: 92% !important; margin-right: 0 !important; }
+        #chat .mes .avatar { width: 40px !important; min-width: 40px !important; height: 40px !important; }
+        #chat .mes .mesAvatarWrapper { margin-right: 0 !important; }
+        #chat .mes:not([is_user="true"]) .name_text { font-size: 18px !important; text-shadow: none !important; }
+        &.velvet-view-chat #chat { padding: 10px 10px 16px !important; }
+    }
+    /* A new chat opens on their face, not on a wall of text */
+    body.velvet-ui-active.velvet-layout-scene.velvet-backdrop-portrait #chat .mes[mesid="0"] { margin-top: 30vh !important; }
+}
+
+/* Below that width the picture covers everything: skip the hidden glow, and let messages slide
+   under the top bar rather than fading them with a mask, which phones redraw on every scroll. */
+@media (max-width: 999px) {
+    body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait {
+        #velvet-backdrop:has(> .vb-figure) > img, #velvet-backdrop:has(> .vb-figure)::after { display: none; }
+        #chat { -webkit-mask-image: none; mask-image: none; }
+        &:not(.velvet-immersive) #sheld { top: 0 !important; }
+        &:not(.velvet-immersive) #chat { padding-top: calc(var(--velvet-topbar-h) + 10px) !important; }
+        #velvet-chat-topbar { background: linear-gradient(rgba(4, 4, 7, 0.98), rgba(4, 4, 7, 0.92) 70%, transparent); }
+    }
+}

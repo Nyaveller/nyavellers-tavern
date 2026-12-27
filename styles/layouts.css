@@ -1,0 +1,166 @@
+/* ==========================================================================
+   Nyaveller’s Tavern: chat layouts, side panel, reply bar, immersive mode, backdrop
+   Loaded last: refines chat.css for each layout.
+   ========================================================================== */
+
+body.velvet-ui-active { --chat-w: 800px; --portrait-w: 92px; }
+body.velvet-ui-active.velvet-width-narrow { --chat-w: 680px; }
+body.velvet-ui-active.velvet-width-wide { --chat-w: 1060px; }
+body.velvet-ui-active.velvet-portrait-small { --portrait-w: 44px; }
+
+/* ---------- Backdrop: the character's picture, far out of focus ---------- */
+#velvet-backdrop { display: none; }
+body.velvet-ui-active.velvet-view-chat.velvet-backdrop-glow #velvet-backdrop { display: block; position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+#velvet-backdrop img { position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; filter: blur(70px) saturate(1.45) brightness(0.55); }
+#velvet-backdrop::after { content: ''; position: absolute; inset: 0; background: linear-gradient(color-mix(in srgb, var(--v-bg) 34%, transparent), color-mix(in srgb, var(--v-bg) 74%, transparent)); }
+
+body.velvet-ui-active.velvet-view-chat.velvet-backdrop-wallpaper :is(#bg1, #bg_custom) { opacity: 1; filter: brightness(0.42); }
+body.velvet-ui-active.velvet-view-chat:not(.velvet-backdrop-wallpaper) :is(#bg1, #bg_custom) { opacity: 0; }
+
+/* ---------- Top bar ---------- */
+body.velvet-ui-active #velvet-chat-topbar { background: transparent; border-bottom: 0; }
+body.velvet-ui-active.velvet-backdrop-plain #velvet-chat-topbar { border-bottom: 1px solid var(--v-border-subtle); }
+#velvet-chat-who { padding: 0; border: 0; background: none; cursor: pointer; border-radius: 11px; flex: none; }
+body.velvet-ui-active #velvet-chat-avatar { width: 38px; height: 44px; border-radius: 11px; }
+body.velvet-ui-active #velvet-chat-name { font: 700 19px/1.15 var(--v-font-display); }
+.velvet-icon-btn[aria-pressed="true"] { background: var(--v-accent-soft); color: var(--v-accent-text); }
+@media (max-width: 899px) { .vv-hide-narrow { display: none !important; } }
+
+/* ---------- Shared message rules ---------- */
+body.velvet-ui-active.velvet-view-chat #form_sheld { max-width: calc(var(--chat-w) + 36px) !important; }
+body.velvet-ui-active #chat .mes { max-width: var(--chat-w) !important; }
+body.velvet-ui-active #chat .mes .name_text { font: 700 17px/1.2 var(--v-font-display) !important; color: var(--v-accent-text) !important; }
+body.velvet-ui-active #chat .mes[is_user="true"] .name_text { color: var(--v-text-strong) !important; }
+body.velvet-ui-active #chat .mes .timestamp { font-size: 12px !important; }
+body.velvet-ui-active.velvet-portrait-none #chat .mes .mesAvatarWrapper { display: none !important; }
+
+body.velvet-ui-active #chat .mes .avatar { width: var(--portrait-w) !important; min-width: var(--portrait-w) !important; height: calc(var(--portrait-w) * 1.36) !important; flex: none !important; border: 0 !important; border-radius: 14px !important; }
+body.velvet-ui-active.velvet-portrait-small #chat .mes .avatar { height: 52px !important; border-radius: 11px !important; }
+
+@media (min-width: 900px) and (hover: hover) {
+    /* Message tools stay out of the prose until the message is pointed at */
+    body.velvet-ui-active #chat .mes:not(.last_mes) .mes_buttons { opacity: 0; transition: opacity var(--v-t-fast); }
+    body.velvet-ui-active #chat .mes:is(:hover, :focus-within) .mes_buttons { opacity: 1; }
+}
+
+/* ---------- Story: prose on the page beside a real portrait ---------- */
+body.velvet-ui-active.velvet-layout-story #chat .mes { background: transparent !important; border: 0 !important; border-radius: 0 !important; padding: 0 !important; margin-bottom: 30px !important; }
+body.velvet-ui-active.velvet-layout-story #chat .mes .mesAvatarWrapper { margin-right: 22px !important; }
+body.velvet-ui-active.velvet-layout-story #chat .mes.selected { background: var(--v-accent-soft) !important; }
+
+/* ---------- Cards ---------- */
+body.velvet-ui-active.velvet-layout-cards #chat .mes { background: color-mix(in srgb, var(--v-surface) 82%, transparent) !important; }
+body.velvet-ui-active.velvet-layout-cards #chat .mes[is_user="true"] { background: color-mix(in srgb, var(--v-user-bubble) 86%, transparent) !important; }
+
+/* ---------- Bubbles ---------- */
+body.velvet-ui-active.velvet-layout-bubbles { --portrait-w: 58px; }
+body.velvet-ui-active.velvet-layout-bubbles.velvet-portrait-small { --portrait-w: 40px; }
+body.velvet-ui-active.velvet-layout-bubbles.velvet-portrait-small #chat .mes .avatar { height: 40px !important; border-radius: 50% !important; }
+body.velvet-ui-active.velvet-layout-bubbles #chat .mes { background: transparent !important; border: 0 !important; padding: 0 !important; margin-bottom: 18px !important; }
+body.velvet-ui-active.velvet-layout-bubbles #chat .mes .mes_block { width: fit-content !important; max-width: 88%; padding: 12px 17px 14px !important; border-radius: 6px 20px 20px 20px; background: color-mix(in srgb, var(--v-surface-hover) 88%, transparent); }
+@media (min-width: 640px) {
+    body.velvet-ui-active.velvet-layout-bubbles #chat .mes[is_user="true"] { grid-template-columns: minmax(0, 1fr) auto; }
+    body.velvet-ui-active.velvet-layout-bubbles #chat .mes[is_user="true"] .mesAvatarWrapper { grid-column: 2; margin: 0 0 0 13px !important; }
+    body.velvet-ui-active.velvet-layout-bubbles #chat .mes[is_user="true"] .mes_block { grid-column: 1; justify-self: end; border-radius: 20px 6px 20px 20px; background: color-mix(in oklab, var(--v-accent) 46%, var(--v-surface)); }
+}
+
+/* ---------- Phones: name beside the picture, prose at full width ---------- */
+@media (max-width: 639px) {
+    body.velvet-ui-active { --portrait-w: 46px; }
+    body.velvet-ui-active #chat .mes .avatar,
+    body.velvet-ui-active.velvet-portrait-small #chat .mes .avatar { width: 44px !important; min-width: 44px !important; height: 52px !important; border-radius: 12px !important; }
+    body.velvet-ui-active #chat .mes:not([is_system="true"]) { grid-template-columns: 44px minmax(0, 1fr); column-gap: 12px; }
+    body.velvet-ui-active.velvet-portrait-none #chat .mes:not([is_system="true"]) { grid-template-columns: minmax(0, 1fr); }
+    body.velvet-ui-active.velvet-portrait-none #chat .mes:not([is_system="true"]) .ch_name { grid-column: 1; }
+    body.velvet-ui-active #chat .mes .ch_name { flex-wrap: nowrap !important; }
+    body.velvet-ui-active #chat .mes .ch_name .alignItemsBaseline { flex-direction: column; align-items: flex-start !important; gap: 1px !important; min-width: 0; }
+    body.velvet-ui-active #chat .mes .timestamp { margin-left: 0; }
+    body.velvet-ui-active #chat .mes .mes_buttons { flex: none; flex-wrap: nowrap; }
+    body.velvet-ui-active.velvet-layout-story #chat .mes .mesAvatarWrapper { margin-right: 0 !important; }
+    body.velvet-ui-active.velvet-layout-bubbles #chat .mes { padding: 13px 15px 15px !important; border-radius: 18px !important; background: color-mix(in srgb, var(--v-surface-hover) 88%, transparent) !important; }
+    body.velvet-ui-active.velvet-layout-bubbles #chat .mes[is_user="true"] { background: color-mix(in oklab, var(--v-accent) 40%, var(--v-surface)) !important; margin-left: 28px !important; width: calc(100% - 28px) !important; }
+    body.velvet-ui-active.velvet-view-chat #chat { padding: 12px 16px 18px !important; }
+    body.velvet-ui-active.velvet-layout-story #chat .mes .swipe_left { left: 0 !important; }
+    body.velvet-ui-active.velvet-layout-story #chat .mes .swipeRightBlock { right: 0 !important; }
+}
+
+/* ---------- Composer and reply bar ---------- */
+#velvet-reply-bar { display: none; }
+body.velvet-ui-active.velvet-view-chat #velvet-reply-bar { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 0; padding: 0 4px 8px; }
+body.velvet-ui-active:not(.velvet-show-replybar) #velvet-reply-bar :is(.vv-replies, .vv-formats),
+#velvet-reply-bar.is-empty > * { display: none !important; }
+body.velvet-ui-active:not(.velvet-show-replybar) #velvet-reply-bar { padding: 0; }
+.vv-replies, .vv-formats { display: flex; gap: 4px; }
+.velvet-generating .vv-replies { opacity: 0.4; pointer-events: none; }
+.vv-replies button, .vv-formats button { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 11px; border: 0; border-radius: 9px; background: transparent; color: var(--v-text-muted); font: 500 13px var(--v-font-sans); white-space: nowrap; cursor: pointer; }
+.vv-replies button[hidden] { display: none; }
+.vv-replies button:hover, .vv-formats button:hover { background: rgba(255, 255, 255, 0.08); color: var(--v-text-strong); }
+#velvet-jump { position: absolute; left: 50%; bottom: calc(100% + 8px); translate: -50% 0; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--v-border-strong); border-radius: 50%; background: var(--v-surface-hover); color: var(--v-text-strong); box-shadow: var(--v-shadow-md); cursor: pointer; }
+#velvet-jump[hidden] { display: none; }
+body.velvet-ui-active #send_form { background: color-mix(in srgb, var(--v-surface) 90%, transparent) !important; }
+@media (max-width: 639px) {
+    .vv-formats { display: none; }
+    .vv-replies { width: 100%; justify-content: space-between; }
+    .vv-replies button { height: 36px; }
+}
+
+/* ---------- Side panel ---------- */
+body.velvet-ui-active #velvet-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: 318px;
+    padding: 0 0 26px;
+    overflow: hidden auto;
+    background: var(--v-bg-elevated);
+    border-left: 1px solid var(--v-border-subtle);
+    z-index: calc(var(--v-z-bar) + 2);
+    pointer-events: auto;
+    transform: translateX(102%);
+    visibility: hidden;
+    transition: transform 240ms var(--v-ease), visibility 0s 240ms;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+}
+body.velvet-ui-active.velvet-panel-open #velvet-panel { transform: none; visibility: visible; transition: transform 240ms var(--v-ease); }
+.vv-panel-close { position: absolute; top: 10px; right: 10px; z-index: 2; background: rgba(0, 0, 0, 0.5); color: #fff; }
+.vv-panel-art { position: relative; height: 330px; overflow: hidden; }
+.vv-panel-art img { width: 100%; height: 100%; object-fit: cover; object-position: top center; display: block; }
+.vv-panel-art::after { content: ''; position: absolute; inset: 45% 0 -1px; background: linear-gradient(to top, var(--v-bg-elevated) 4%, transparent); }
+.vv-panel-art h2 { position: absolute; inset: auto 18px 8px; z-index: 1; font-size: 27px; font-weight: 750; line-height: 1.05; text-wrap: balance; }
+.vv-panel-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 8px 18px 0; }
+.vv-panel-actions .vv-btn { padding: 0 6px; min-height: 38px; font-size: 13px; gap: 6px; }
+#velvet-panel section { padding: 22px 18px 0; }
+#velvet-panel h3 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 9px; font: 650 16px var(--v-font-display); color: var(--v-text-strong); }
+#velvet-panel h3 .vv-btn { min-height: 32px; padding: 0 10px; font-size: 12.5px; }
+.vv-panel-scene { margin: 0; font-size: 14px; line-height: 1.58; color: var(--v-text); white-space: pre-line; max-height: 240px; overflow-y: auto; }
+#velvet-panel .vv-chatrow { padding: 10px 12px; }
+#velvet-panel-scrim { display: none; }
+
+@media (min-width: 1240px) {
+    body.velvet-ui-active.velvet-panel-open { --panel-w: 318px; }
+    body.velvet-ui-active.velvet-view-chat.velvet-panel-open #sheld,
+    body.velvet-ui-active.velvet-panel-open #velvet-chat-topbar { right: var(--panel-w) !important; }
+}
+@media (max-width: 1239px) {
+    body.velvet-ui-active.velvet-panel-open #velvet-panel-scrim { display: block; position: fixed; inset: 0; z-index: calc(var(--v-z-bar) + 1); background: rgba(0, 0, 0, 0.6); pointer-events: auto; }
+    body.velvet-ui-active #velvet-panel { width: min(340px, 90vw); }
+}
+
+/* ---------- Immersive mode: only the story and the message box ---------- */
+#velvet-leave-immersive { display: none; }
+body.velvet-ui-active.velvet-immersive.velvet-view-chat { --v-active-rail-w: 0px; }
+body.velvet-ui-active.velvet-immersive.velvet-view-chat :is(#velvet-rail, #velvet-chat-topbar, #velvet-panel, #velvet-panel-scrim, #velvet-reply-bar .vv-replies, #velvet-reply-bar .vv-formats, .mes_buttons) { display: none !important; }
+body.velvet-ui-active.velvet-immersive.velvet-view-chat #sheld { top: 0 !important; right: 0 !important; }
+body.velvet-ui-active.velvet-immersive.velvet-view-chat #velvet-leave-immersive { display: inline-flex; position: fixed; top: 12px; right: 14px; z-index: var(--v-z-bar); pointer-events: auto; opacity: 0.55; background: rgba(0, 0, 0, 0.4); }
+#velvet-leave-immersive:is(:hover, :focus-visible) { opacity: 1 !important; }
+
+/* The chat column sits above the shell by default; panel and exit button must win */
+body.velvet-ui-active.velvet-view-chat #velvet-shell { z-index: calc(var(--v-z-chat) + 1); }
+
+/* Your own picture is square, so short replies do not leave a tall gap */
+@media (min-width: 640px) {
+    body.velvet-ui-active:not(.velvet-portrait-small) #chat .mes[is_user="true"] .avatar { height: var(--portrait-w) !important; }
+}
+
+/* Messages fade out above the reply bar instead of being cut off */
+body.velvet-ui-active.velvet-view-chat #chat { mask-image: linear-gradient(transparent, #000 14px, #000 calc(100% - 22px), transparent); }

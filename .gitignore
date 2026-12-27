@@ -1,0 +1,6 @@
+# Personal settings of one computer
+local.json
+# What the creator page last loaded
+server-plugin/creator/last-good*.json
+.DS_Store
+Thumbs.db

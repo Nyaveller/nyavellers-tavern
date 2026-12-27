@@ -1,0 +1,405 @@
+/* ==========================================================================
+   Nyaveller’s Tavern: the stage. Whoever you are with lights the whole app: their
+   picture fills the home screen, their page and the chat, and every surface
+   takes on their colour. Loaded last. Behaviour: home.js, morph.js, index.js.
+   ========================================================================== */
+
+/* ---------- The room: near black, warmed by the character's hue ---------- */
+body.velvet-ui-active {
+    --rail: 84px;
+    --velvet-rail-w: var(--rail);
+    --velvet-rail-compact-w: var(--rail);
+    --velvet-bottomnav-h: 78px;
+    --lit: oklch(0.74 max(var(--cc, 0.1), 0.11) var(--ch, 285));
+    --glass-2: rgba(10, 9, 13, 0.62);
+    --hair: rgba(255, 255, 255, 0.1);
+}
+body.velvet-ui-active.velvet-tinted.velvet-character-color {
+    --v-bg: oklch(0.105 0.014 var(--ch));
+    --v-bg-elevated: oklch(0.145 0.02 var(--ch));
+    --v-surface: oklch(0.175 0.024 var(--ch));
+    --v-surface-hover: oklch(0.225 0.032 var(--ch));
+    --v-surface-active: oklch(0.275 0.042 var(--ch));
+    --v-surface-inset: oklch(0.125 0.017 var(--ch));
+}
+
+/* Their picture, far out of focus, behind every page */
+body.velvet-ui-active:not(.velvet-view-chat, .velvet-view-profile, .velvet-no-star, .velvet-backdrop-plain) {
+    #velvet-backdrop { display: block; position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+    #velvet-backdrop::after { background: linear-gradient(color-mix(in srgb, var(--v-bg) 52%, transparent), color-mix(in srgb, var(--v-bg) 88%, transparent) 70%); }
+    .vv-page, #velvet-settings { background: transparent; }
+}
+body.velvet-ui-active .vv-page,
+body.velvet-ui-active #velvet-settings { left: 0; padding-left: var(--v-active-rail-w); }
+
+/* ---------- Menu: a slim strip of light down the side ---------- */
+@media (min-width: 900px) {
+    body.velvet-ui-active #velvet-rail { width: var(--rail); padding: 16px 0 14px; align-items: center; border: 0; background: linear-gradient(90deg, rgba(4, 4, 7, 0.86), rgba(4, 4, 7, 0.5) 62%, transparent); }
+    body.velvet-ui-active #velvet-rail :is(.velvet-brand-name, .vv-rail-name, small, .vv-rail-search span, .vv-rail-search kbd, .velvet-status-text) { display: none; }
+    body.velvet-ui-active .velvet-brand { width: 48px; height: 48px; padding: 0; margin: 0 0 6px; justify-content: center; background: none; }
+    body.velvet-ui-active .velvet-brand-mark { width: 40px; height: 40px; border-radius: 14px; transition: background 600ms ease; }
+    body.velvet-ui-active .velvet-brand-mark svg { width: 20px; height: 20px; }
+    body.velvet-ui-active .vv-rail-search { width: 48px; height: 40px; margin: 0 0 4px; padding: 0; justify-content: center; border: 0; background: none; }
+    body.velvet-ui-active .velvet-rail-nav { width: 100%; align-items: center; gap: 2px; }
+    body.velvet-ui-active .velvet-nav-btn { flex-direction: column; justify-content: center; gap: 5px; width: 68px; height: 58px; min-height: 58px; padding: 0; border-radius: 18px; font-size: 11.5px; letter-spacing: 0; }
+    body.velvet-ui-active .velvet-nav-btn .velvet-nav-label { display: block; }
+    body.velvet-ui-active .velvet-nav-btn .velvet-icon { width: 21px; height: 21px; }
+    body.velvet-ui-active .velvet-nav-btn.is-active { background: color-mix(in oklab, var(--lit) 20%, transparent); }
+    body.velvet-ui-active .vv-rail-chats { width: 100%; margin: 10px 0 0; padding: 10px 0 24px; border: 0; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+    body.velvet-ui-active .vv-rail-chat { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 16px; background: none; transition: border-radius 200ms var(--v-ease), box-shadow 200ms ease; }
+    body.velvet-ui-active .vv-rail-art { width: 46px; height: 46px; border-radius: inherit; }
+    body.velvet-ui-active .vv-rail-chat:hover { border-radius: 23px; box-shadow: 0 0 0 2px var(--c-hover); }
+    body.velvet-ui-active .vv-rail-chat[aria-current] { box-shadow: 0 0 0 2px #050507, 0 0 0 4px var(--lit), 0 0 22px color-mix(in oklab, var(--lit) 60%, transparent); }
+    body.velvet-ui-active .vv-rail-foot { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    body.velvet-ui-active .vv-rail-persona { width: 48px; height: 48px; padding: 0; justify-content: center; }
+    body.velvet-ui-active .vv-rail-persona img { width: 38px; height: 38px; }
+    body.velvet-ui-active .velvet-status-pill { width: 44px; height: 26px; margin: 0; padding: 0; justify-content: center; }
+}
+
+/* Phones: a floating dock; the page you are on opens up to show its name */
+@media (max-width: 899px) {
+    body.velvet-ui-active #velvet-bottom-nav {
+        display: flex; justify-content: space-between; align-items: center; gap: 2px;
+        left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+        max-width: 440px; margin: 0 auto; height: 60px; padding: 6px;
+        border: 1px solid var(--hair); border-radius: 30px;
+        background: rgba(12, 11, 16, 0.985);
+        box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 34px color-mix(in oklab, var(--lit) 14%, transparent);
+    }
+    body.velvet-ui-active .velvet-tab-btn { flex: 1 1 0; flex-direction: row; gap: 8px; height: 48px; min-width: 48px; padding: 0; border-radius: 24px; color: rgba(255, 255, 255, 0.72); font-size: 14px; font-weight: 600; letter-spacing: 0; }
+    body.velvet-ui-active .velvet-tab-btn .velvet-icon { width: 22px; height: 22px; }
+    body.velvet-ui-active .velvet-tab-btn:not(.is-active) span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    body.velvet-ui-active .velvet-tab-btn.is-active { flex: 0 0 auto; padding: 0 18px 0 15px; background: var(--v-accent); color: var(--v-on-accent); }
+    body.velvet-ui-active .velvet-tab-btn.is-active .velvet-icon { color: inherit; }
+    body.velvet-ui-active .vv-page, body.velvet-ui-active #velvet-settings { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ---------- Buttons and fields ---------- */
+body.velvet-ui-active .vv-btn { border-radius: 99px; }
+body.velvet-ui-active .vv-btn.is-big { min-height: 50px; padding: 0 22px; font-size: 16px; font-weight: 650; }
+body.velvet-ui-active .vv-btn:is(.is-character, .is-primary) { box-shadow: 0 8px 28px color-mix(in oklab, var(--c-solid, var(--v-accent)) 46%, transparent); }
+body.velvet-ui-active .vv-btn.is-glass { background: rgba(8, 8, 12, 0.56); border-color: rgba(255, 255, 255, 0.2); }
+body.velvet-ui-active .vv-search input { border-radius: 99px; background: rgba(8, 8, 12, 0.58); border-color: var(--hair); }
+body.velvet-ui-active :is(.vv-seg, .vv-seg button, .vv-select select) { border-radius: 99px; }
+body.velvet-ui-active .vv-tag { border-radius: 99px; }
+
+/* ---------- Home: the stage ---------- */
+.vv-home-bar { transition: background 260ms ease; }
+#velvet-home .vv-greet { margin: 0 auto 0 0; align-self: center; font-size: 21px; white-space: nowrap; }
+#velvet-home .vv-home-bar .vv-search { flex: 0 1 380px; margin: 0; }
+#velvet-home.has-stage .vv-home-bar { position: sticky; background: none; backdrop-filter: none; margin-bottom: -74px; }
+#velvet-home.has-stage.is-scrolled .vv-home-bar { background: linear-gradient(color-mix(in srgb, var(--v-bg) 96%, transparent) 55%, transparent); }
+
+.vs-stage { position: relative; height: min(88dvh, 1000px); min-height: 540px; margin-left: calc(var(--v-active-rail-w) * -1); overflow: hidden; touch-action: pan-y; }
+.vs-stage[hidden] { display: none; }
+.vs-pics, .vs-pic { position: absolute; inset: 0; }
+.vs-pics { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.vs-pic img { position: absolute; right: 0; top: 0; width: min(62vw, 105vh); height: 100%; object-fit: cover; object-position: 50% 12%; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 24%, #000 50%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 24%, #000 50%); }
+.vs-stage.is-veiled .vs-pic img { filter: blur(28px) saturate(0.8); }
+.vs-copy { position: absolute; left: calc(var(--v-active-rail-w) + 32px); bottom: 148px; width: min(54vw, 860px); }
+.vs-name {
+    margin: 0; color: oklch(0.955 calc(var(--cc, 0.02) * 0.28) var(--ch, 285));
+    font: 850 clamp(56px, min(17.5vh, calc(50vw / var(--n, 8) * 1.62)), 168px)/0.86 var(--v-font-display);
+    letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding: 0.04em 0.06em 0.12em 0; margin-left: -0.03em;
+    text-shadow: 0 0 70px oklch(0.6 var(--cc, 0.02) var(--ch, 285) / 0.65), 0 4px 22px rgba(0, 0, 0, 0.45);
+}
+.vs-when { margin-top: 12px; color: rgba(255, 255, 255, 0.82); font-size: 14.5px; }
+.vs-line { max-width: 56ch; max-height: 5.05em; margin-top: 14px; overflow: hidden; font-size: 17px; line-height: 1.62; color: rgba(255, 255, 255, 0.9); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
+.vs-line:empty { display: none; }
+.vs-line :is(p, ul, ol, blockquote, h1, h2, h3) { margin: 0 0 0.3em; font-size: inherit; }
+.vs-line :is(hr, pre, table, img) { display: none; }
+.vs-line q::before, .vs-line q::after { content: ''; }
+.vs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.vs-strip { position: absolute; left: calc(var(--v-active-rail-w) + 24px); right: 24px; bottom: 26px; display: flex; gap: 12px; padding: 10px 8px; overflow-x: auto; scrollbar-width: none; }
+.vs-strip[hidden] { display: none; }
+.vs-face { flex: none; width: 58px; height: 76px; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: var(--c-surface); cursor: pointer; opacity: 0.66; transition: width 320ms var(--v-ease), opacity 200ms ease, box-shadow 200ms ease; }
+.vs-face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 10%; display: block; }
+.vs-face:hover { opacity: 1; }
+.vs-face[aria-pressed="true"] { width: 104px; opacity: 1; box-shadow: 0 0 0 2px #fff; }
+.vs-face.is-veiled img { filter: blur(8px); }
+
+#velvet-home .vv-home-body { padding-top: 26px; }
+#velvet-home:not(.has-stage) .vv-home-body { padding-top: 10px; }
+
+@media (prefers-reduced-motion: no-preference) {
+    body.velvet-ui-active:not(.velvet-calm) .vs-copy.is-in > * { animation: vs-in 560ms var(--v-ease) backwards; }
+    body.velvet-ui-active:not(.velvet-calm) .vs-copy.is-in > :nth-child(2) { animation-delay: 70ms; }
+    body.velvet-ui-active:not(.velvet-calm) .vs-copy.is-in > :nth-child(n + 3) { animation-delay: 130ms; }
+}
+@keyframes vs-in { from { opacity: 0; transform: translateY(18px); } }
+
+@media (max-width: 899px) {
+    #velvet-home .vv-greet { display: none; }
+    #velvet-home .vv-home-bar .vv-search { flex: 1 1 auto; }
+    #velvet-home.has-stage .vv-home-bar { margin-bottom: -66px; padding: 12px 16px; }
+    .vs-stage { height: calc(100dvh - 40px); max-height: 900px; min-height: 480px; }
+    .vs-pics { -webkit-mask-image: linear-gradient(#000 58%, transparent 90%); mask-image: linear-gradient(#000 58%, transparent 90%); }
+    .vs-pic img { width: 100%; height: 100%; -webkit-mask-image: none; mask-image: none; }
+    .vs-stage::after { content: ''; position: absolute; inset: 34% 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--v-bg) 72%, transparent) 42%, color-mix(in srgb, var(--v-bg) 90%, transparent) 72%, transparent); pointer-events: none; }
+    .vs-copy { z-index: 1; left: 18px; right: 18px; width: auto; bottom: 176px; }
+    .vs-name { font-size: clamp(46px, calc(100vw / var(--n, 8) * 1.62), 104px); -webkit-line-clamp: 2; }
+    .vs-when { margin-top: 6px; font-size: 13.5px; }
+    .vs-line { margin-top: 9px; font-size: 15px; max-height: 4.9em; }
+    .vs-actions { margin-top: 14px; flex-wrap: nowrap; }
+    .vs-actions .vv-btn { flex: 1; }
+    .vs-strip { z-index: 1; left: 0; right: 0; bottom: 84px; padding: 6px 18px; gap: 10px; }
+    .vs-face { width: 48px; height: 62px; border-radius: 14px; }
+    .vs-face[aria-pressed="true"] { width: 82px; }
+}
+@media (max-width: 899px) and (max-height: 700px) { .vs-line { display: none; } }
+@media (min-width: 900px) and (max-height: 720px) { .vs-name { font-size: clamp(48px, calc(40vw / var(--n, 8) * 1.62), 96px); } .vs-line { max-height: 3.3em; } }
+
+/* ---------- Posters: library and Discover ---------- */
+.vv-grid { grid-template-columns: repeat(auto-fill, minmax(212px, 1fr)); gap: 14px; grid-auto-flow: dense; }
+.vv-card { display: block; aspect-ratio: 2 / 3; border-radius: 24px; background: var(--c-surface); }
+.vv-card-art { position: absolute; inset: 0; aspect-ratio: auto; }
+.vv-card-art img { object-position: 50% 12%; transition: transform 700ms var(--v-ease); }
+.vv-card:hover .vv-card-art img { transform: scale(1.045); }
+.vv-card-art::after { inset: 30% 0 -1px; background: linear-gradient(to top, oklch(0.13 calc(var(--cc, 0.02) * 0.5) var(--ch, 285)) 4%, oklch(0.13 calc(var(--cc, 0.02) * 0.5) var(--ch, 285) / 0.82) 38%, transparent); transition: opacity 300ms ease; }
+.vv-card::after { border-color: rgba(255, 255, 255, 0.09); }
+.vv-card:hover::after { border-color: var(--c-hover); box-shadow: inset 0 0 0 1px var(--c-hover), inset 0 -60px 90px -40px var(--c-solid); }
+.vv-card-name { position: static; display: block; min-height: 0; margin: 0; padding: 0; }
+.vv-card { container-type: inline-size; }
+.vv-card-name, .is-gallery .vv-card-name { font-weight: 800; font-size: clamp(19px, 11.5cqi, 60px); line-height: 0.96; letter-spacing: -0.03em; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.6); }
+.vv-card-foot { position: absolute; inset: auto 0 0; z-index: 1; display: flex; flex-direction: column; gap: 8px; padding: 0 17px 17px; pointer-events: none; }
+.vv-card-foot .vv-card-text { position: static; padding: 0; }
+.vv-card-foot button { pointer-events: auto; }
+.vv-card-facts { color: rgba(255, 255, 255, 0.84); }
+.vv-card-facts span + span { color: rgba(255, 255, 255, 0.7); }
+.vv-card-text p { -webkit-line-clamp: 3; color: rgba(255, 255, 255, 0.88); }
+.vv-card .vv-tags { margin: 0; padding: 0; }
+.vv-card .vv-tag { padding: 5px 10px; background: rgba(255, 255, 255, 0.14); color: #fff; }
+.vv-card .vv-tags > :nth-child(n + 4):not(.is-more) { display: none; }
+.vv-card-tools { top: 13px; right: 13px; }
+.vv-card-tools button { width: 40px; height: 40px; border-radius: 50%; }
+@media (hover: hover) and (min-width: 900px) {
+    /* The words open up when you point at someone; the picture rules until then */
+    .vv-grid:not(.is-gallery, .vd-grid) .vv-card:not(.is-lead) :is(.vv-card-text p, .vv-tags) { max-height: 0; opacity: 0; margin-top: -8px; transition: max-height 340ms var(--v-ease), opacity 240ms ease, margin 340ms var(--v-ease); overflow: hidden; }
+    .vv-grid:not(.is-gallery, .vd-grid) .vv-card:is(:hover, :focus-within) :is(.vv-card-text p, .vv-tags) { max-height: 90px; opacity: 1; margin-top: 0; }
+}
+/* Now and then somebody gets the big frame */
+.vv-grid:not(.is-gallery) .vv-card.is-lead { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; min-height: 440px; border-radius: 30px; contain-intrinsic-size: auto 660px; }
+.is-lead .vv-card-foot { padding: 0 26px 26px; }
+.is-lead .vv-card-text { font-size: 15px; max-width: 52ch; }
+.vv-grid.is-gallery { gap: 10px; }
+.is-gallery .vv-card { border-radius: 18px; }
+.is-gallery .vv-card-name { position: static; padding: 0; }
+.is-gallery .vv-card-foot { padding: 0 13px 13px; }
+
+/* Discover cards carry an Add button, so they stand a little taller */
+.vd-grid .vv-card:not(.is-lead) { aspect-ratio: 5 / 8.4; }
+.vd-card .vv-card-text p { -webkit-line-clamp: 2; }
+.vd-card .vd-stats { min-height: 0; color: rgba(255, 255, 255, 0.84); }
+.vd-card .vd-add { margin-top: 3px; min-height: 42px; }
+.vd-adult { top: 14px; left: 14px; padding: 6px 10px; border-radius: 99px; }
+.vd-skeleton { min-height: 0; aspect-ratio: 5 / 8.4; border-radius: 24px; }
+#velvet-discover .vv-home-bar { background: linear-gradient(color-mix(in srgb, var(--v-bg) 90%, transparent) 40%, transparent); backdrop-filter: none; }
+#velvet-discover .vv-hero { min-height: min(56vh, 520px); padding: 34px; border-radius: 34px; }
+#velvet-discover .vv-hero-art { position: absolute; inset: 0 0 0 auto; width: min(58%, 520px); border-radius: 0; box-shadow: none; z-index: -1; -webkit-mask-image: linear-gradient(90deg, transparent, #000 48%); mask-image: linear-gradient(90deg, transparent, #000 48%); }
+#velvet-discover .vv-hero-text { max-width: 62%; }
+#velvet-discover .vv-hero h2 { font-size: clamp(40px, 5.2vw, 84px); font-weight: 850; line-height: 0.9; letter-spacing: -0.04em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; padding-bottom: 0.1em; }
+#velvet-discover .vv-hero p { font-family: var(--v-font-sans); }
+.vv-recent { border-radius: 24px; }
+.vv-recent-name { font-weight: 750; font-size: 17px; line-height: 1.02; letter-spacing: -0.02em; }
+
+@media (max-width: 899px) {
+    .vv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .vv-card { border-radius: 20px; }
+    .vv-card-foot { padding: 0 13px 13px; gap: 6px; }
+    .vv-card-tools { top: 8px; right: 8px; }
+    .vv-grid:not(.is-gallery) .vv-card.is-lead { grid-row: span 1; aspect-ratio: 1 / 1.12; min-height: 0; border-radius: 26px; }
+    .is-lead .vv-card-foot { padding: 0 18px 18px; }
+    .vv-card:not(.is-lead) .vv-tags { display: none; }
+    .vv-card:not(.is-lead) .vv-card-text p { -webkit-line-clamp: 2; }
+    .vd-grid .vv-card:not(.is-lead) { aspect-ratio: 5 / 8.8; }
+    #velvet-discover .vv-hero { min-height: 62vh; padding: 20px; border-radius: 28px; align-items: flex-end; }
+    #velvet-discover .vv-hero-art { inset: 0; width: 100%; max-height: none; -webkit-mask-image: linear-gradient(#000 45%, transparent 92%); mask-image: linear-gradient(#000 45%, transparent 92%); }
+    #velvet-discover .vv-hero-text { max-width: none; }
+    #velvet-discover .vv-hero h2 { font-size: clamp(38px, 12vw, 60px); }
+}
+
+/* ---------- Their page: poster on one side, words on the other ---------- */
+.vv-profile-head { min-width: 0; }
+.vv-profile-head h1 { margin: 0; color: oklch(0.955 calc(var(--cc, 0.02) * 0.28) var(--ch, 285)); font: 850 clamp(52px, calc(46vw / var(--n, 8) * 1.62), 150px)/0.88 var(--v-font-display); letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere; text-shadow: 0 0 70px oklch(0.6 var(--cc, 0.02) var(--ch, 285) / 0.6); }
+.vv-profile-head .vv-tags { margin-top: 18px; gap: 7px; }
+.vv-profile-head .vv-tag { padding: 7px 13px; font-size: 13px; background: rgba(255, 255, 255, 0.12); }
+.vv-profile { display: flex; flex-direction: column; gap: 0; max-width: none; margin: 0; padding: 12vh 0 90px 40px; width: min(54vw, 860px); }
+.vv-profile-side { position: static; display: contents; }
+.vv-profile-art { position: fixed; inset: 0 0 0 auto; width: min(50vw, 100vh); max-height: none; aspect-ratio: auto; border-radius: 0; background: none; box-shadow: none; -webkit-mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 22%, #000 48%); mask-image: linear-gradient(90deg, transparent, rgba(0, 0, 0, 0.5) 22%, #000 48%); }
+.vv-profile-art img { object-position: 50% 8%; }
+.vv-profile-head, .vv-profile-cta, .vv-profile-tools, .vv-profile-main, .vv-facts { position: relative; z-index: 1; }
+.vv-profile-cta { flex-direction: row; flex-wrap: wrap; gap: 10px; margin-top: 28px; order: 1; }
+.vv-profile-tools { order: 2; display: flex; gap: 8px; margin-top: 10px; }
+.vv-profile-main { order: 3; padding-top: 12px; }
+.vv-facts { order: 4; margin-top: 34px; flex-direction: row; flex-wrap: wrap; gap: 10px 34px; }
+.vv-facts > div { flex-direction: column; gap: 2px; padding: 0; border: 0; }
+.vv-facts dd { text-align: left; font-size: 15px; }
+.vv-profile-wash { height: 100%; position: fixed; mask-image: none; }
+.vv-profile-wash::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--v-bg) 78%, transparent), color-mix(in srgb, var(--v-bg) 40%, transparent)); }
+.vv-back { position: fixed; z-index: 3; top: 18px; margin: 0 0 0 40px; }
+.vv-opening { background: var(--glass-2); border-radius: 22px; }
+.vv-mini-art { border-radius: 18px; }
+@media (max-width: 899px) {
+    .vv-profile { width: auto; padding: 0 18px 40px; }
+    .vv-profile-art { position: absolute; inset: 0 0 auto; width: 100%; height: 74dvh; grid-row: auto; border-radius: 0; -webkit-mask-image: linear-gradient(#000 52%, transparent 97%); mask-image: linear-gradient(#000 52%, transparent 97%); }
+    .vv-profile-head { margin-top: 0; min-height: 60dvh; display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none; }
+    .vv-profile-head .vv-tags { pointer-events: auto; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -18px; }
+    .vv-profile-head .vv-tag { flex: none; background: rgba(10, 9, 13, 0.6); }
+    .vv-profile-head h1 { font-size: clamp(46px, calc(100vw / var(--n, 8) * 1.62), 104px); }
+    .vv-profile-cta { margin-top: 18px; flex-wrap: nowrap; }
+    .vv-profile-cta { width: 100%; align-self: stretch; }
+    .vv-profile-cta .vv-btn { flex: 1 1 0; padding: 0 12px; }
+    .vv-profile-tools .vv-btn { flex: 1; }
+    .vv-back { margin-left: 14px; top: 14px; }
+    .vv-back span { display: none; }
+    .vv-back { width: 44px; min-height: 44px; padding: 0; }
+    .vv-facts { display: flex; }
+    .vv-palettes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .velvet-setting-tile { min-width: 0; width: 100%; }
+    #velvet-settings .vv-settings :is(div, section):has(> .velvet-setting-tile) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 359px) { .vv-profile-cta { flex-wrap: wrap; } }
+
+/* ---------- Chats: each one a strip of their picture ---------- */
+.vv-narrow { max-width: 940px; }
+.vv-pagehead h1 { font-size: clamp(44px, 6vw, 76px); font-weight: 850; letter-spacing: -0.045em; line-height: 0.92; }
+#velvet-chats .vv-pagehead .vv-search { max-width: 340px; }
+.vv-inbox { display: flex; flex-direction: column; gap: 10px; }
+.vv-inbox-row { position: relative; min-height: 112px; grid-template-columns: 128px minmax(0, 1fr) auto; padding: 18px 22px 18px 0; border-radius: 26px; overflow: hidden; isolation: isolate; background: linear-gradient(90deg, transparent 8%, oklch(0.2 calc(var(--cc, 0.02) * 0.5) var(--ch, 285) / 0.82) 34%, oklch(0.16 calc(var(--cc, 0.02) * 0.35) var(--ch, 285) / 0.72)); transition: transform 240ms var(--v-ease); }
+.vv-inbox-row:hover { background: linear-gradient(90deg, transparent 8%, oklch(0.27 calc(var(--cc, 0.02) * 0.7) var(--ch, 285) / 0.88) 34%, oklch(0.2 calc(var(--cc, 0.02) * 0.5) var(--ch, 285) / 0.8)); }
+.vv-inbox-art { grid-area: auto; position: absolute; inset: 0 auto 0 0; z-index: -1; width: 210px; height: 100%; border-radius: 0; -webkit-mask-image: linear-gradient(90deg, #000 38%, transparent); mask-image: linear-gradient(90deg, #000 38%, transparent); }
+.vv-inbox-art img { object-position: 50% 18%; }
+.vv-inbox-name { grid-column: 2; font-size: 25px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+.vv-inbox-last { grid-column: 2; font-size: 14.5px; color: rgba(255, 255, 255, 0.78); }
+.vv-inbox-when { color: rgba(255, 255, 255, 0.78); }
+.vv-inbox-count { padding: 2px 9px; border-radius: 99px; background: var(--c-solid); color: #fff; font-weight: 600; }
+@media (max-width: 899px) {
+    .vv-inbox-row { min-height: 98px; grid-template-columns: 92px minmax(0, 1fr) auto; padding-right: 16px; border-radius: 22px; }
+    .vv-inbox-art { width: 150px; }
+    .vv-inbox-name { font-size: 21px; }
+    #velvet-chats .vv-pagehead .vv-search { max-width: none; }
+}
+
+/* ---------- Chat ---------- */
+/* The opening title: before the first message there is only them and their name */
+body.velvet-ui-active.velvet-layout-scene.velvet-backdrop-portrait #chat .mes[mesid="0"] { margin-top: max(300px, 58vh) !important; }
+body.velvet-ui-active.velvet-layout-scene.velvet-backdrop-portrait #chat .mes[mesid="0"]::before {
+    content: var(--who, ''); position: absolute; left: 0; right: 0; bottom: calc(100% + 54px); pointer-events: none;
+    color: oklch(0.955 calc(var(--cc, 0.02) * 0.28) var(--ch, 285));
+    font: 850 clamp(56px, calc(min(50vw, var(--chat-w)) / var(--who-n, 8) * 1.62), 150px)/0.86 var(--v-font-display);
+    letter-spacing: -0.045em; text-wrap: balance; overflow-wrap: anywhere;
+    text-shadow: 0 0 70px oklch(0.6 var(--cc, 0.02) var(--ch, 285) / 0.7), 0 4px 22px rgba(0, 0, 0, 0.5);
+}
+
+/* Speech is marked as well as coloured, so it stands out at a glance */
+body.velvet-ui-active:is(.velvet-rp-character, .velvet-rp-neon) :is(#chat .mes .mes_text, .velvet-preview-bubble, .vs-line, .vv-opening) {
+    :is(q, .custom-vt-speech) {
+        padding: 0.1em 0.34em 0.14em; margin: 0 -0.08em; border-radius: 0.5em; font-weight: 620;
+        -webkit-box-decoration-break: clone; box-decoration-break: clone;
+        background: color-mix(in oklab, var(--vt-speech) 13%, transparent);
+    }
+    q :is(q, .custom-vt-speech), .custom-vt-speech :is(q, .custom-vt-speech) { padding: 0; margin: 0; background: none; }
+    /* A thought on its own drifts up in a bubble */
+    .custom-vt-aside {
+        position: relative; width: fit-content; max-width: 100%; margin: 0.4em 0 1.6em !important; padding: 0.7em 1.15em 0.75em; border-radius: 1.5em;
+        background: color-mix(in oklab, var(--vt-thought-line) 17%, rgba(8, 8, 12, 0.55)); box-shadow: none;
+        &::before, &::after { content: ''; position: absolute; border-radius: 50%; background: inherit; }
+        &::before { left: 1.5em; bottom: -0.72em; width: 0.62em; height: 0.62em; }
+        &::after { left: 0.95em; bottom: -1.15em; width: 0.36em; height: 0.36em; }
+    }
+}
+body.velvet-ui-active:is(.velvet-rp-character, .velvet-rp-neon) #chat .mes[is_user="true"] .mes_text :is(q, .custom-vt-speech) { background: rgba(255, 255, 255, 0.12); }
+
+body.velvet-ui-active.velvet-layout-scene {
+    --portrait-w: 78px;
+    #chat .mes:not([is_system="true"]) {
+        padding: 20px 24px 20px !important; margin-bottom: 34px !important; border-radius: 30px !important;
+        border-color: color-mix(in oklab, var(--edge) 15%, transparent) !important;
+        background: linear-gradient(178deg, oklch(0.24 calc(var(--cc, 0.02) * 0.52) var(--ch, 285) / 0.84), rgba(7, 7, 10, 0.8) 150px) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42) !important;
+    }
+    /* The newest reply is the one in the light */
+    #chat .mes.last_mes:not([is_system="true"], [is_user="true"]) { border-color: color-mix(in oklab, var(--edge) 48%, transparent) !important; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42), 0 0 60px color-mix(in oklab, var(--edge) 17%, transparent) !important; }
+    #chat .mes[is_user="true"]:not([is_system="true"]) {
+        width: fit-content !important; min-width: min(100%, 360px); max-width: min(86%, var(--chat-w)) !important;
+        border-color: transparent !important; border-radius: 30px 30px 8px 30px !important;
+        background: linear-gradient(160deg, color-mix(in oklab, var(--v-accent) 74%, #0a0a0e), color-mix(in oklab, var(--v-accent) 42%, #0a0a0e)) !important;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.4) !important;
+    }
+    #chat .mes[is_user="true"] .mes_text { color: rgba(255, 255, 255, 0.86) !important; }
+    #chat .mes[is_user="true"] .mes_text :is(em, i, .custom-vt-action) { color: rgba(255, 255, 255, 0.78) !important; }
+    #chat .mes[is_user="true"] .avatar { width: 40px !important; min-width: 40px !important; height: 40px !important; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.5) !important; }
+    /* Their portrait leans out of the top of the message */
+    &:not(.velvet-portrait-small) #chat .mes:not([is_user="true"], [is_system="true"]) .avatar { width: var(--portrait-w) !important; min-width: var(--portrait-w) !important; height: 104px !important; margin-top: -42px !important; border-radius: 22px !important; box-shadow: 0 0 0 3px rgba(7, 7, 10, 0.9), 0 0 0 4.5px color-mix(in oklab, var(--edge) 80%, transparent), 0 14px 30px rgba(0, 0, 0, 0.5) !important; }
+    #chat .mes .mesAvatarWrapper { margin-right: 18px !important; }
+    #chat .mes:not([is_user="true"]) .name_text { font-size: 30px !important; font-weight: 850 !important; line-height: 1 !important; letter-spacing: -0.04em; }
+    #chat .mes .ch_name { margin-bottom: 12px; }
+    #chat .mes .mes_text { font-size: calc(var(--velvet-chat-font-size, 15px) * var(--velvet-chat-font-scale, 1) + 1px) !important; line-height: 1.78 !important; }
+    #chat .mes .mes_text p { margin-bottom: 0.95em !important; }
+
+    &.velvet-view-chat #send_form { border-radius: 30px !important; }
+}
+
+/* Composer: each button wears the colour its words will have */
+.vv-formats button { height: 34px; padding: 0 14px; border-radius: 99px; font-weight: 600; }
+.vv-formats .is-speech { color: var(--vt-speech); background: color-mix(in oklab, var(--vt-speech) 14%, rgba(8, 8, 12, 0.6)); }
+.vv-formats .is-action { color: var(--vt-action); background: color-mix(in oklab, var(--vt-action) 14%, rgba(8, 8, 12, 0.6)); font-style: italic; }
+.vv-formats .is-thought { color: var(--vt-thought); background: color-mix(in oklab, var(--vt-thought) 14%, rgba(8, 8, 12, 0.6)); font-family: 'VelvetBook', Georgia, serif; font-style: italic; }
+.vv-replies button { height: 34px; border-radius: 99px; background: rgba(8, 8, 12, 0.6); color: rgba(255, 255, 255, 0.8); }
+@media (max-width: 639px) {
+    body.velvet-ui-active.velvet-view-chat #velvet-reply-bar { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; margin: 0 -10px; padding: 0 12px 9px; gap: 6px; }
+    .vv-formats { display: flex; order: -1; gap: 6px; }
+    .vv-replies { width: auto; justify-content: flex-start; gap: 6px; }
+    .vv-formats button, .vv-replies button { flex: none; height: 38px; }
+    #velvet-jump { position: fixed; bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
+    body.velvet-ui-active.velvet-layout-scene {
+        --portrait-w: 62px;
+        #chat .mes:not([is_system="true"]) { padding: 14px 16px 17px !important; margin-bottom: 30px !important; border-radius: 26px !important; column-gap: 14px !important; }
+        #chat .mes:not([is_user="true"], [is_system="true"]) { grid-template-columns: 62px minmax(0, 1fr) !important; }
+        #chat .mes[is_user="true"]:not([is_system="true"]) { width: auto !important; min-width: 62%; max-width: 92% !important; margin-bottom: 26px !important; border-radius: 26px 26px 8px 26px !important; }
+        &:not(.velvet-portrait-small) #chat .mes:not([is_user="true"], [is_system="true"]) .avatar { height: 84px !important; margin-top: -34px !important; border-radius: 19px !important; }
+        #chat .mes .mesAvatarWrapper { margin-right: 0 !important; }
+        #chat .mes .timestamp { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+        #chat .mes .ch_name { margin-bottom: 4px; }
+        #chat .mes[is_user="true"] .ch_name { margin-bottom: 0; }
+        #chat .mes:not([is_user="true"]) .name_text { font-size: 25px !important; }
+    }
+    body.velvet-ui-active.velvet-layout-scene.velvet-backdrop-portrait #chat .mes[mesid="0"] { margin-top: 64vh !important; }
+    body.velvet-ui-active.velvet-layout-scene.velvet-backdrop-portrait #chat .mes[mesid="0"]::before { bottom: calc(100% + 46px); left: 4px; font-size: clamp(48px, calc(100vw / var(--who-n, 8) * 1.62), 108px); }
+}
+
+/* ---------- Settings, menus and popups ---------- */
+body.velvet-ui-active #velvet-settings .vv-settings > section { margin-top: 14px; padding: 24px 26px 12px; border: 1px solid rgba(255, 255, 255, 0.06); border-radius: 28px; background: var(--glass-2); }
+.vv-settings h2 { font-size: 25px; font-weight: 800; letter-spacing: -0.03em; }
+body.velvet-ui-active .vv-row:first-of-type { border-top: 0; }
+body.velvet-ui-active .velvet-modal:not(.vd-sheet, .vv-lightbox) { border-radius: 30px; border: 1px solid var(--hair); background: linear-gradient(color-mix(in oklab, var(--v-accent) 13%, var(--v-bg-elevated)), var(--v-bg-elevated) 220px); }
+body.velvet-ui-active .velvet-modal.vd-sheet { border-radius: 32px; }
+.velvet-modal-title { font-size: 26px !important; font-weight: 800 !important; letter-spacing: -0.03em; }
+.vd-sheet .vd-sheet-art { width: 250px; border-radius: 24px; }
+.vd-sheet-head h2 { font-weight: 850; font-size: clamp(32px, 5vw, 60px); line-height: 0.92; letter-spacing: -0.04em; }
+.vd-tagline { font-family: var(--v-font-sans); }
+.vv-panel-art { height: 400px; }
+.vv-panel-art h2 { font-size: 40px; font-weight: 850; line-height: 0.92; letter-spacing: -0.04em; overflow-wrap: anywhere; }
+body.velvet-ui-active #velvet-panel { border-left: 0; background: color-mix(in srgb, var(--v-bg-elevated) 96%, transparent); }
+@media (max-width: 899px) {
+    body.velvet-ui-active #velvet-settings .vv-settings > section { padding: 20px 17px 8px; border-radius: 24px; }
+    .vd-sheet .vd-sheet-art { width: 136px; border-radius: 18px; }
+    body.velvet-ui-active .velvet-modal-backdrop.is-sheet .velvet-modal { border-radius: 30px 30px 0 0; }
+}
+@media (max-width: 699px) { body.velvet-ui-active .velvet-modal.vd-sheet { border-radius: 30px 30px 0 0; } }
+
+/* ---------- The picture you tapped grows into the next screen ---------- */
+body:is(.velvet-morphing, .velvet-morphed) :is(.vv-page, #sheld, #velvet-chat-topbar) { animation: none !important; }
+::view-transition-group(velvet-star) { animation-duration: 520ms; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+::view-transition-old(velvet-star), ::view-transition-new(velvet-star) { height: 100%; width: 100%; object-fit: cover; overflow: clip; animation-duration: 420ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 340ms; }
+
+/* Messages slide under the phone's top bar; none of their words should show through it */
+@media (max-width: 999px) {
+    body.velvet-ui-active.velvet-view-chat.velvet-backdrop-portrait.velvet-layout-scene #velvet-chat-topbar { background: linear-gradient(#050507 84%, transparent); }
+}
+
+/* Safari turns the placeholder size of an off-screen card into its real width once it has an aspect ratio,
+   which made every card 440px wide. Lists load in pages, so they don't need the placeholder. */
+.vv-card, .vv-grid:not(.is-gallery) .vv-card.is-lead, .is-gallery .vv-card { content-visibility: visible; contain-intrinsic-size: none; min-width: 0; width: 100%; }

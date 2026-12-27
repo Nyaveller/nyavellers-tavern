@@ -1,0 +1,79 @@
+/* Nyaveller’s Tavern: Discover, the in-app character browser. Cards, hero and chips come from pages.css. */
+
+body.velvet-ui-active.velvet-view-discover #velvet-discover { display: block; }
+body.velvet-ui-active.velvet-view-discover #sheld { display: none !important; }
+
+.vd-note { margin: 0 0 16px; padding: 11px 14px; border-radius: 12px; background: var(--v-surface); color: var(--v-text-muted); font-size: 13.5px; }
+.vd-note[hidden] { display: none; }
+
+.vd-stats { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 17px; color: var(--c-text, var(--v-text-muted)); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.vd-stats span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.vd-stats b { padding: 2px 6px; border-radius: 6px; background: var(--v-danger-soft); color: var(--v-danger-text); font-weight: 650; font-size: 11.5px; }
+
+.vd-adult { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 4px 8px; border-radius: 8px; background: rgba(0, 0, 0, 0.62); color: #ffc9ce; font: 650 11.5px/1 var(--v-font-sans); pointer-events: none; }
+
+.vd-card .vv-tags { margin-bottom: 2px; }
+.vd-card .vv-tag, .vd-card .vd-add { position: relative; z-index: 2; }
+.vd-card .vd-add { width: 100%; margin-top: auto; }
+.vd-add.is-owned { background: color-mix(in srgb, #fff 10%, transparent); border-color: color-mix(in srgb, #fff 16%, transparent); color: var(--v-text-strong); }
+.vd-add.is-working { opacity: 0.8; cursor: progress; }
+.vd-add.is-working .velvet-icon { animation: vd-spin 900ms linear infinite; }
+@keyframes vd-spin { to { transform: rotate(360deg); } }
+
+.vd-skeleton { min-height: 420px; border-radius: 18px; background: var(--v-surface); animation: vd-pulse 1400ms ease-in-out infinite alternate; }
+@keyframes vd-pulse { from { opacity: 0.45; } to { opacity: 0.95; } }
+
+.vd-more { display: flex; margin: 22px auto 0; }
+
+/* ---------- Preview ---------- */
+body.velvet-ui-active .velvet-modal.vd-sheet { position: relative; display: flex; flex-direction: column; width: min(820px, calc(100vw - 48px)); max-width: none; height: min(860px, calc(100dvh - 48px)); max-height: none; padding: 0; overflow: hidden; background: var(--v-bg-elevated); }
+.vd-sheet > .velvet-modal-close { position: absolute; top: 14px; right: 14px; z-index: 3; width: 40px; height: 40px; border-radius: 50%; background: rgba(0, 0, 0, 0.5); color: #fff; }
+.vd-sheet-scroll { flex: 1; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.vd-sheet-top { position: relative; display: flex; align-items: flex-end; gap: 24px; padding: 30px 30px 26px; overflow: hidden; isolation: isolate; }
+.vd-sheet-wash { position: absolute; inset: -40px; z-index: -1; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(38px) saturate(1.4) brightness(0.52); }
+.vd-sheet .vd-sheet-art { flex: none; width: 210px; aspect-ratio: 5 / 7; padding: 0; border: 0; border-radius: 16px; background: none; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5); cursor: default; }
+.vd-sheet .vd-sheet-art::after { display: none; }
+.vd-sheet.is-veiled .vd-sheet-art { cursor: pointer; }
+.vd-sheet-head { min-width: 0; padding-bottom: 4px; }
+.vd-sheet-head h2 { margin: 0; font: 750 clamp(27px, 4vw, 42px)/1.04 var(--v-font-display); color: #fff; overflow-wrap: anywhere; text-wrap: balance; }
+.vd-sheet-by { margin: 9px 0 12px; color: rgba(255, 255, 255, 0.8); font-size: 14px; }
+.vd-sheet-head .vd-stats { color: rgba(255, 255, 255, 0.86); }
+.vd-sheet-body { padding: 22px 30px 34px; }
+.vd-tagline { margin: 0 0 16px; color: var(--v-text-strong); font: 400 18px/1.5 'VelvetBook', Georgia, serif; }
+.vd-sheet .vv-tabbar { margin-top: 20px; }
+.vd-sheet-text { padding-top: 18px; color: var(--v-text); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.vd-sheet-text p { margin: 0 0 14px; max-width: 68ch; }
+.vd-sheet-text h3 { margin: 22px 0 8px; font: 650 17px var(--v-font-display); color: var(--v-text-strong); }
+.vd-sheet-text a { color: var(--v-accent-text); }
+.vd-sheet-text em { color: var(--c-text, var(--v-narration-tinted)); }
+.vd-sheet-text q { color: var(--v-dialogue); font-weight: 550; quotes: none; }
+.vd-sheet-text q::before, .vd-sheet-text q::after { content: none; }
+.vd-sheet-foot { padding: 14px 30px calc(14px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--v-border); background: var(--v-bg-elevated); }
+.vd-sheet-foot .vd-add { width: 100%; }
+.vd-lines i { display: block; height: 13px; margin-bottom: 13px; border-radius: 6px; background: var(--v-surface-active); animation: vd-pulse 1400ms ease-in-out infinite alternate; }
+.vd-lines i:nth-child(3n) { width: 64%; }
+
+@media (max-width: 899px) {
+    body.velvet-ui-active #velvet-bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .vd-sheet-body, .vd-sheet-top { padding-left: 18px; padding-right: 18px; }
+    .vd-spot .vv-hero-actions .is-glass { display: none; }
+    #velvet-discover .vv-filters-end { width: 100%; margin: 0; }
+    #velvet-discover .vv-filters-end .vv-select { flex: 1; }
+    body.velvet-ui-active #velvet-discover .vv-select select { width: 100%; height: 42px; font-size: 16px; }
+    .vd-card .vd-add { min-height: 42px; }
+    .vd-card .vd-stats span:nth-child(n + 3) { display: none; }
+    .vd-skeleton { min-height: 340px; border-radius: 15px; }
+}
+@media (max-width: 699px) {
+    body.velvet-ui-active .velvet-modal.vd-sheet { width: 100%; height: calc(100dvh - env(safe-area-inset-top, 0px) - 20px); border-radius: 22px 22px 0 0; margin: auto 0 0; }
+    .vd-sheet-top { padding-top: 24px; gap: 16px; }
+    .vd-sheet .vd-sheet-art { width: 124px; }
+    .vd-sheet-foot { padding-left: 18px; padding-right: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .vd-skeleton, .vd-lines i { animation: none; }
+}
+
+/* ---------- Library greeting ---------- */
+.vv-greet { margin: 6px 0 20px; font: 700 clamp(26px, 3vw, 36px)/1.1 var(--v-font-display); letter-spacing: -0.015em; color: var(--v-text-strong); text-wrap: balance; }
+.vv-greet[hidden] { display: none; }

@@ -1,0 +1,78 @@
+/* Nyaveller’s Tavern: the creator's page, the way in from Discover, and its news in the library. Behaviour: creator.js, creator-page.js. The stage itself is in stage.css. */
+
+.vc-spot { margin: 0 0 26px; }
+.vc-spot[hidden], .vc-news[hidden], .vv-row[hidden], .velvet-nav-btn[hidden], .vc-brand ~ [hidden] { display: none !important; }
+
+/* ---------- The page ---------- */
+body.velvet-ui-active.velvet-view-creator #velvet-creator { display: block; }
+body.velvet-ui-active.velvet-view-creator #sheld { display: none !important; }
+body.velvet-ui-active.velvet-ui-active.velvet-ui-active.velvet-ui-active.velvet-view-creator #velvet-home { display: none; }
+#velvet-creator .vv-home-bar { background: none; backdrop-filter: none; margin-bottom: -74px; align-items: center; }
+#velvet-creator.is-scrolled .vv-home-bar { background: linear-gradient(color-mix(in srgb, var(--v-bg) 96%, transparent) 55%, transparent); }
+#velvet-creator .vv-home-bar a { text-decoration: none; }
+.vc-brand { min-width: 0; margin-right: auto; text-shadow: 0 1px 14px rgba(0, 0, 0, 0.7); }
+.vc-brand h1 { margin: 0; font: 750 21px/1.1 var(--v-font-display); letter-spacing: -0.015em; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-brand small { display: block; margin-top: 3px; color: rgba(255, 255, 255, 0.82); font-size: 12.5px; }
+body.velvet-ui-active.velvet-view-creator:not(.vm-asleep, .velvet-calm) #velvet-creator .vs-pic img { animation-play-state: running !important; }
+#velvet-creator .vs-stage::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 130px; background: linear-gradient(rgba(5, 5, 8, 0.72), transparent); pointer-events: none; }
+.vc-marks { display: flex; gap: 7px; margin-bottom: 12px; }
+.vc-marks span { padding: 6px 12px; border-radius: 99px; background: rgba(8, 8, 12, 0.62); color: #fff; font: 700 12.5px/1 var(--v-font-sans); }
+.vc-marks .vc-new, .vd-card .vc-new { background: #fff; color: #17131c; }
+.vd-card .vc-new { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 6px 11px; border-radius: 99px; font: 700 12px/1 var(--v-font-sans); pointer-events: none; }
+#velvet-creator .vs-actions .vd-add { width: auto; }
+#velvet-creator .vv-home-body { padding-top: 26px; }
+.vc-all { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; }
+.vc-all h2 { margin: 0; font: 750 26px/1.1 var(--v-font-display); letter-spacing: -0.02em; color: var(--v-text-strong); }
+.vc-grid .vd-add { align-self: start; width: auto; padding: 0 18px; }
+.vd-card a.vd-add { pointer-events: auto; }
+a.vd-add { text-decoration: none; }
+
+/* ---------- The way in, from Discover ---------- */
+.vc-door { position: relative; isolation: isolate; display: flex; align-items: center; gap: 22px; width: 100%; min-height: 148px; padding: 20px 26px 20px 30px; border: 1px solid var(--hair); border-radius: 30px; background: var(--c-surface); color: #fff; text-align: left; cursor: pointer; overflow: hidden; }
+.vc-door-wash { position: absolute; inset: -40px; z-index: -1; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(36px) saturate(1.5) brightness(0.5); }
+.vc-door-text { display: block; min-width: 0; margin-right: auto; }
+.vc-door-text small { display: block; color: rgba(255, 255, 255, 0.84); font-size: 13.5px; }
+.vc-door-text strong { display: block; margin: 5px 0 6px; font: 850 clamp(26px, 3.4vw, 46px)/0.98 var(--v-font-display); letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.vc-door-text > span { color: rgba(255, 255, 255, 0.84); font-size: 14px; }
+.vc-door-faces { flex: none; display: flex; align-self: stretch; margin: -8px 0; }
+.vc-door-faces > .vv-card-art { position: relative; inset: auto; width: 84px; height: 124px; margin-left: -20px; border-radius: 17px; box-shadow: 0 0 0 3px rgba(10, 9, 13, 0.55), 0 12px 26px rgba(0, 0, 0, 0.45); transition: transform 320ms var(--v-ease); }
+.vc-door-faces > .vv-card-art::after { display: none; }
+.vc-door-faces .is-blurred img { filter: blur(12px); transform: scale(1.12); }
+.vc-door > .velvet-icon { flex: none; width: 22px; height: 22px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .vc-door:hover .vv-card-art:nth-child(odd) { transform: translateY(-5px) rotate(-2deg); }
+    .vc-door:hover .vv-card-art:nth-child(even) { transform: translateY(4px) rotate(2deg); }
+}
+
+/* A quiet line in the library: never on top of anything, never in a chat */
+.vc-news { display: grid; grid-template-columns: 54px minmax(0, 1fr) auto auto; align-items: center; gap: 14px; margin: 0 0 24px; padding: 10px 12px 10px 10px; border: 1px solid var(--hair); border-radius: 20px; background: color-mix(in srgb, var(--c-surface, var(--v-surface)) 82%, transparent); }
+.vc-news-art { display: block; width: 54px; height: 66px; border-radius: 13px; overflow: hidden; }
+.vc-news-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
+.vc-news-text small { display: block; color: var(--c-text, var(--v-text-muted)); font-size: 12.5px; }
+.vc-news-text strong { display: block; margin-top: 1px; font: 700 17px/1.2 var(--v-font-display); color: var(--v-text-strong); overflow-wrap: anywhere; }
+.vc-news-text p { margin: 2px 0 0; color: var(--v-text); font-size: 13.5px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.vc-news-close { width: 42px; height: 42px; }
+
+body.velvet-ui-active [data-view].has-news { position: relative; }
+body.velvet-ui-active:not(.velvet-view-chat) [data-view].has-news::after { content: ''; position: absolute; top: 8px; left: calc(50% + 9px); width: 9px; height: 9px; border-radius: 50%; background: #ff5d7a; box-shadow: 0 0 0 2px #0c0b10; }
+
+@media (max-width: 899px) {
+    #velvet-creator .vv-home-bar { margin-bottom: -66px; padding: 12px 16px; }
+    #velvet-creator .vv-home-bar .vv-btn { width: 44px; min-height: 44px; padding: 0; justify-content: center; background: rgba(8, 8, 12, 0.56); }
+    #velvet-creator .vs-actions .vv-btn { flex: 1 1 auto; min-width: 0; padding: 0 12px; font-size: 15px; white-space: nowrap; }
+    body.velvet-ui-active .velvet-tab-btn.is-active.has-news::after { left: 32px; }
+    #velvet-creator .vv-home-body { padding-top: 14px; }
+    .vc-grid .vd-add { align-self: stretch; }
+    .vc-door { min-height: 112px; padding: 16px 14px 16px 20px; gap: 12px; border-radius: 26px; }
+    .vc-door-faces { margin: 0; align-items: center; }
+    .vc-door-faces > .vv-card-art { width: 54px; height: 78px; margin-left: -24px; border-radius: 13px; }
+    .vc-door-faces > .vv-card-art:first-child { margin-left: 0; }
+    .vc-door-text strong { font-size: 25px; }
+    .vc-door-faces > .vv-card-art:nth-child(n + 4) { display: none; }
+    .vc-news { grid-template-columns: 54px minmax(0, 1fr) auto; }
+    .vc-news .vv-btn { grid-column: 1 / -1; grid-row: 2; min-height: 44px; justify-content: center; }
+    .vc-news-close { width: 44px; height: 44px; align-self: start; }
+}
+
+/* The poster cards made every .vv-card-art absolute, which put the preview's picture on top of the name. */
+.vd-sheet .vd-sheet-art { position: relative; inset: auto; }

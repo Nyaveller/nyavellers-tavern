@@ -1,0 +1,79 @@
+/* ==========================================================================
+   Phone chat: the story sits straight on a dark, blurred picture. No boxes.
+   ========================================================================== */
+@media (max-width: 639px) {
+    body.velvet-ui-active.velvet-view-chat.velvet-layout-scene {
+        /* Behind the words: a dark, soft picture that never competes with them */
+        &.velvet-backdrop-portrait #velvet-backdrop {
+            background: oklch(0.13 calc(var(--cc, 0.02) * 0.3) var(--ch, 285));
+            & > img { display: none; }
+            & .vb-figure { inset: -40px; opacity: 1; -webkit-mask-image: none; mask-image: none; }
+            & .vb-figure img { filter: blur(9px) brightness(0.62) saturate(1.2) !important; object-position: 50% 8%; animation: none !important; }
+            & .vb-figure::after { background: linear-gradient(rgba(5, 5, 9, 0.4), rgba(5, 5, 9, 0.12) 24%, rgba(5, 5, 9, 0.3) 60%, rgba(5, 5, 9, 0.74)), oklch(0.2 calc(var(--cc, 0.02) * 0.6) var(--ch, 285) / 0.22); }
+        }
+        &.velvet-backdrop-portrait:is(.velvet-phone-bg-scene, .velvet-phone-bg-none) #velvet-backdrop .vb-figure img { display: none; }
+        &.velvet-backdrop-portrait.velvet-phone-bg-scene #velvet-backdrop::before { content: ''; display: block; position: absolute; inset: -30px; background: var(--scene) 50% 40% / cover; filter: blur(5px) brightness(0.66) saturate(1.15); }
+
+        #velvet-chat-topbar#velvet-chat-topbar { background: linear-gradient(rgba(7, 7, 11, 0.97) 74%, transparent) !important; box-shadow: none; }
+        #velvet-chat-name, #velvet-chat-subtitle { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.8); }
+
+        #chat { padding: 0 18px 10px !important; }
+        #chat .mes:not(.smallSysMes) {
+            padding: 0 !important; margin: 0 0 26px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+            grid-template-columns: minmax(0, 1fr) !important; row-gap: 5px !important; overflow: visible;
+        }
+        #chat .mes:not(.smallSysMes) .ch_name { grid-column: 1; min-height: 40px; margin: 0; }
+        #chat .mes .mesAvatarWrapper, #chat .mes .timestamp { display: none !important; }
+        #chat .mes:not([is_user="true"]) .name_text { font-size: 21px !important; line-height: 1.2 !important; }
+        #chat .mes .mes_text { font-size: calc(var(--velvet-chat-font-size, 15px) * var(--velvet-chat-font-scale, 1) + 1.5px) !important; line-height: 1.68 !important; color: rgba(255, 255, 255, 0.84) !important; }
+        /* In a shared chat a small face says who is talking */
+        &.velvet-cast #chat .mes:not([is_user="true"], .smallSysMes) { grid-template-columns: 34px minmax(0, 1fr) !important; column-gap: 11px !important; }
+        &.velvet-cast #chat .mes:not([is_user="true"]) .mesAvatarWrapper { display: flex !important; }
+        &.velvet-cast #chat .mes:not([is_user="true"]) .ch_name { grid-column: 2; }
+        &.velvet-cast.velvet-cast #chat .mes:not([is_user="true"], [is_system="true"]) .avatar { width: 34px !important; min-width: 34px !important; height: 34px !important; margin: 0 !important; border-radius: 50% !important; box-shadow: 0 0 0 2px color-mix(in oklab, var(--edge) 80%, transparent) !important; }
+
+        /* You: a small bubble, nothing else */
+        #chat .mes[is_user="true"]:not(.smallSysMes) { display: block !important; margin: 0 0 26px auto !important; min-width: 0; max-width: 82% !important; padding: 10px 16px 11px !important; border-radius: 22px 22px 6px 22px !important; background: color-mix(in oklab, var(--v-accent) 48%, #0b0b10) !important; }
+        #chat .mes[is_user="true"]:not(:has(#curEditTextarea)) .ch_name { display: none; }
+        #chat .mes[is_user="true"]:not(.smallSysMes) .mes_text { padding: 0 !important; min-height: 0 !important; }
+
+        /* Buttons: trash is always there, the rest comes when you tap a message */
+        #chat .mes .mes_buttons > .extraMesButtonsHint { display: none; }
+        #chat .mes.is-open .mes_buttons > .extraMesButtonsHint { display: inline-flex; }
+        #chat .mes:not([is_user="true"], .last_mes, .is-open) .mes_buttons > .vv-del { display: inline-flex !important; width: 44px; height: 44px; margin-right: -12px; font-size: 14px; opacity: 0.5; }
+        #chat .mes .vv-acts { margin: 2px -12px 0; flex-wrap: nowrap; gap: 0; }
+        #chat .mes:not(.last_mes, .is-open) .vv-acts { display: none; }
+        #chat .mes[is_user="true"] .vv-acts { display: flex; margin: 0; }
+        #chat .mes[is_user="true"]:not(.is-open) .vv-acts-this { position: absolute; right: 100%; bottom: -1px; opacity: 0.6; }
+        #chat .mes[is_user="true"]:not(.is-open) .vv-acts-this > :not([data-a="delete"]) { display: none; }
+        #chat .mes[is_user="true"].is-open .vv-acts { margin: 6px -10px -6px; }
+        #chat .mes[is_user="true"].last_mes .vv-acts { flex-wrap: wrap; }
+        #chat .mes.last_mes[is_user="true"] .vv-acts-reply { padding: 8px 0 2px; }
+
+        /* The newest reply: one row, ending in its other versions */
+        #chat .mes.last_mes:not([is_user="true"], [mesid="0"]) .vv-acts-next { order: 0; width: auto; padding: 0; gap: 6px; align-items: center; }
+        .vv-acts-next button { flex: none !important; min-width: 0; height: 36px; padding: 0 13px; border-radius: 99px; font-size: 13.5px; }
+        .vv-acts-next [data-a="rewrite"], .vv-acts-next .velvet-icon { display: none; }
+        #chat .mes.last_mes:not(.is-open) .vv-acts-this [data-a="copy"] { display: none; }
+        #chat .mes.last_mes.is-open:not([is_user="true"]) .vv-acts-next [data-a="continue"] { display: none; }
+        #chat .mes.last_mes:not([is_system="true"]) { padding-bottom: 0 !important; }
+        #chat .mes .swipeRightBlock { right: -6px !important; bottom: 5px !important; gap: 0 !important; }
+        #chat .mes .swipe_left { right: 68px !important; bottom: 5px !important; }
+        #chat .mes :is(.swipe_left, .swipe_right) { border: 0 !important; background: none !important; font-size: 15px !important; color: #fff; }
+        #chat .mes .swipes-counter { min-width: 40px !important; padding: 0 !important; }
+
+        /* The story opens on one clear picture of them, which scrolls away with the page */
+        #chat .mes[mesid="0"] .mes_buttons > .vv-del { display: none !important; }
+        &.velvet-backdrop-portrait:not(.velvet-cast) #chat .mes[mesid="0"] .ch_name { display: none; }
+        &.velvet-backdrop-portrait:not(.velvet-cast) #chat .mes[mesid="0"] { margin-top: calc(48dvh + 70px) !important; }
+        &.velvet-backdrop-portrait:not(.velvet-cast) #chat .mes[mesid="0"]::before { bottom: calc(100% + 6px); left: 0; z-index: 1; }
+        &.velvet-backdrop-portrait:not(.velvet-cast) #chat .mes[mesid="0"]::after {
+            content: ''; display: block; position: absolute; left: -18px; right: -18px; bottom: calc(100% + 34px); height: calc(48dvh + 110px); background: var(--art) 50% 8% / cover; pointer-events: none;
+            -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+        }
+        #send_form { background: oklch(0.17 calc(var(--cc, 0.02) * 0.4) var(--ch, 285) / 0.96) !important; border-color: transparent !important; box-shadow: none !important; }
+    }
+    @media (max-width: 379px) {
+        body.velvet-ui-active.velvet-view-chat.velvet-layout-scene .vv-acts-next [data-a="continue"] { display: none; }
+    }
+}

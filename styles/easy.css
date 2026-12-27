@@ -1,0 +1,142 @@
+/* ==========================================================================
+   Nyaveller’s Tavern: easy start. The first-start screens, the two modes (Simple and
+   Full) and the hints shown while no AI is connected. Behaviour: welcome.js,
+   classic-menu.js.
+   ========================================================================== */
+
+/* ---------- Simple and Full ---------- */
+body.velvet-ui-active.velvet-mode-simple :is(#velvet-settings .is-full, .ve-classic),
+body.velvet-ui-active.velvet-mode-full #velvet-settings .is-simple { display: none; }
+body.velvet-mode-simple.velvet-character-color #velvet-settings .vv-palettes { display: none; }
+body.velvet-ui-active.velvet-mode-simple .velvet-tool-item:is([data-tool="toggle-qr"], [data-tool="timelines"], [data-tool="memory-settings"], [data-tool="authors-note"], [data-tool="voice-settings"], [data-tool="edit-char"], [data-tool="imagine-you"], [data-tool="imagine-face"], [data-tool="imagine-last"]),
+body.velvet-ui-active.velvet-mode-simple .velvet-tools-sheet .velvet-modal-footer,
+body.velvet-ui-active.velvet-mode-simple .velvet-image-modal :is(.velvet-image-controls, .velvet-image-meta, [for="velvet-img-refine"]),
+body.velvet-ui-active.velvet-mode-simple:not(.velvet-has-voice) :is(#velvet-chat-voice, [data-tool="voice-toggle"], [data-tool="narrate-last"]) { display: none; }
+
+.ve-mode { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; }
+.ve-mode small { color: var(--v-text-muted); font-size: 13px; }
+
+/* SillyTavern's own menus, with its own icons */
+.ve-classic { width: 100%; display: flex; justify-content: center; }
+.ve-classic .velvet-nav-btn i { font-size: 18px; line-height: 21px; }
+.ve-classic-list { position: fixed; left: calc(var(--rail) + 4px); z-index: 70; display: grid; width: 270px; padding: 8px; border: 1px solid var(--v-border-strong); border-radius: 18px; background: var(--v-bg-elevated); box-shadow: var(--v-shadow-lg); }
+.ve-classic-list[hidden] { display: none; }
+:is(.ve-classic-list, .ve-classic-grid) button { display: flex; align-items: center; gap: 13px; min-height: 44px; padding: 0 13px; border: 0; border-radius: 12px; background: none; color: var(--v-text); font: 550 14.5px var(--v-font-sans); text-align: left; cursor: pointer; }
+:is(.ve-classic-list, .ve-classic-grid) button:hover { background: var(--v-surface-hover); color: var(--v-text-strong); }
+:is(.ve-classic-list, .ve-classic-grid) i { width: 22px; color: var(--v-text-muted); font-size: 16px; text-align: center; }
+.ve-classic-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; margin: 0 -13px 10px; }
+
+/* ---------- While no AI is connected ---------- */
+.ve-nudge, .ve-connect { display: none; }
+body.velvet-no-ai .ve-nudge { display: flex; align-items: center; gap: 18px; position: relative; z-index: 3; width: fit-content; margin: 14px 32px 0; padding: 10px 10px 10px 20px; border: 1px solid var(--hair); border-radius: 30px; background: var(--glass-2); color: var(--v-text); font-size: 14.5px; line-height: 1.4; }
+body.velvet-no-ai .has-stage .ve-nudge { position: absolute; top: 74px; margin: 0 32px; }
+.ve-nudge strong { display: block; color: var(--v-text-strong); }
+.ve-nudge .vv-btn { flex: none; }
+body.velvet-no-ai #velvet-reply-bar { flex-wrap: wrap; }
+body.velvet-no-ai .ve-connect { display: flex; align-items: center; justify-content: center; gap: 10px; flex: 1 0 100%; min-height: 48px; margin-bottom: 8px; border: 0; border-radius: 24px; background: var(--c-solid, var(--v-accent)); color: #fff; font: 650 15px var(--v-font-sans); cursor: pointer; }
+body.velvet-no-ai .ve-connect:hover { filter: brightness(1.1); }
+body.velvet-no-ai #velvet-reply-bar .vv-replies { display: none; }
+
+.ve-raw { display: block; margin-top: 7px; opacity: 0.66; font-size: 12px; overflow-wrap: anywhere; }
+
+/* ---------- First start ---------- */
+/* SillyTavern's own first popup is answered straight away; don't let it flash by. */
+body.velvet-ui-active dialog:has(.onboarding), body.velvet-ui-active dialog:has(.onboarding)::backdrop { opacity: 0 !important; }
+
+#velvet-welcome { position: fixed; inset: 0; z-index: 480; display: grid; align-items: center; overflow: hidden auto; padding: 56px clamp(24px, 9vw, 150px); background: #07060a; color: var(--v-text); font-family: var(--v-font-sans); --go: oklch(0.55 max(var(--cc, 0.11), 0.1) var(--ch, 55)); --glow: oklch(0.84 0.08 var(--ch, 55)); }
+#velvet-welcome[hidden] { display: none; }
+.ve-scenes { position: fixed; inset: 0; pointer-events: none; }
+.ve-scenes img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: ve-in 900ms ease both; }
+.ve-scenes::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 4, 8, 0.9), rgba(5, 4, 8, 0.72) 46%, rgba(5, 4, 8, 0.2)); }
+@keyframes ve-in { from { opacity: 0; } }
+.ve-close { position: fixed !important; top: 20px; right: 20px; z-index: 2; }
+.ve-close[hidden] { display: none !important; }
+.ve-step { position: relative; width: min(620px, 100%); }
+[data-step="meet"] .ve-step { width: min(1060px, 100%); }
+#velvet-welcome h1 { margin: 0 0 16px; color: #fff; font: 850 clamp(38px, 5.4vw, 72px) / 0.98 var(--v-font-display); letter-spacing: -0.04em; text-wrap: balance; outline: none; }
+#velvet-welcome[data-step="model"] h1, #velvet-welcome[data-step="services"] h1, #velvet-welcome[data-step="name"] h1 { font-size: clamp(34px, 4.3vw, 56px); }
+#velvet-welcome p { max-width: 54ch; margin: 0 0 24px; color: rgba(255, 255, 255, 0.86); font-size: 17px; line-height: 1.55; }
+#velvet-welcome .ve-fine { margin: 18px 0 0; color: rgba(255, 255, 255, 0.68); font-size: 14px; }
+#velvet-welcome p a { color: var(--glow); text-decoration: underline; text-underline-offset: 3px; }
+.ve-progress { display: flex; gap: 7px; margin-bottom: 26px; }
+.ve-progress i { width: 34px; height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.22); }
+.ve-progress i.is-on { background: var(--glow); }
+
+.ve-choices { display: grid; gap: 10px; }
+.ve-choice { display: flex; align-items: center; justify-content: space-between; gap: 20px; width: 100%; padding: 17px 22px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 22px; background: rgba(10, 9, 13, 0.66); color: #fff; font-family: inherit; text-align: left; cursor: pointer; transition: border-color 160ms ease, background 160ms ease; }
+.ve-choice strong { display: block; font-size: 18px; font-weight: 700; }
+.ve-choice small { display: block; margin-top: 4px; color: rgba(255, 255, 255, 0.74); font-size: 14.5px; line-height: 1.45; }
+.ve-choice em { flex: none; max-width: 40%; color: var(--glow); font-size: 14px; font-style: normal; font-weight: 650; text-align: right; }
+.ve-choice:hover { border-color: var(--glow); }
+.ve-choice.is-lead { border-color: transparent; background: var(--go); }
+.ve-choice.is-lead :is(small, em) { color: rgba(255, 255, 255, 0.94); }
+.ve-choice.is-lead:hover { filter: brightness(1.08); }
+.is-working { opacity: 0.75; cursor: progress !important; }
+#velvet-welcome :is(button, a, input, select):focus-visible { outline: 3px solid var(--glow); outline-offset: 3px; }
+#velvet-welcome .vv-btn.is-primary { background: var(--go); box-shadow: none; }
+
+.ve-form { display: flex; gap: 10px; align-items: center; }
+body.velvet-ui-active #velvet-welcome .ve-input { flex: 1; min-width: 0; height: 54px; margin: 0; padding: 0 22px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 27px; background: rgba(10, 9, 13, 0.74); color: #fff; font: 500 18px var(--v-font-sans); }
+.ve-input::placeholder { color: rgba(255, 255, 255, 0.56); }
+.ve-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ve-services button { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 20px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 18px; background: rgba(10, 9, 13, 0.66); color: #fff; font: 650 16px var(--v-font-sans); cursor: pointer; }
+.ve-services button:hover { border-color: var(--glow); }
+.ve-services small { color: var(--glow); font-size: 13px; }
+.ve-facts { margin: 0 0 26px; padding-left: 20px; color: rgba(255, 255, 255, 0.86); font-size: 16px; line-height: 1.8; }
+.ve-error { margin-top: 14px; padding: 14px 18px; border-radius: 16px; background: #48141c; color: #ffe1e4; font-size: 15px; line-height: 1.5; }
+.ve-error[hidden] { display: none; }
+.ve-error a { color: #fff; text-decoration: underline; }
+.ve-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; }
+.ve-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-top: 16px; padding: 0; border: 0; background: none; color: rgba(255, 255, 255, 0.84) !important; font: 600 15px var(--v-font-sans); text-decoration: none; cursor: pointer; }
+.ve-link:hover { color: #fff !important; text-decoration: underline; text-underline-offset: 4px; }
+.ve-more { display: inline-flex; align-items: center; gap: 10px; margin: 16px 0 0 auto; color: rgba(255, 255, 255, 0.84); font-size: 14px; }
+body.velvet-ui-active #velvet-welcome select { width: 190px; height: 42px; margin: 0; padding: 0 14px; border: 1px solid rgba(255, 255, 255, 0.24); border-radius: 21px; background: #131118; color: #fff; font-size: 14px; }
+.ve-more.is-wide { flex: 1; margin: 0; }
+body.velvet-ui-active #velvet-welcome .is-wide select { width: 100%; height: 54px; border-radius: 27px; font-size: 16px; }
+
+.ve-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(218px, 1fr)); gap: 14px; margin-top: 24px; }
+.ve-person { position: relative; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border: 0; border-radius: 26px; background: rgba(10, 9, 13, 0.72); color: #fff; font-family: inherit; text-align: left; cursor: pointer; }
+.ve-person img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; transition: transform 500ms var(--v-ease); }
+.ve-person.is-veiled img { filter: blur(22px); }
+.ve-person:hover img { transform: scale(1.04); }
+.ve-person > span { position: absolute; inset: auto 0 0; padding: 70px 18px 18px; background: linear-gradient(transparent, rgba(5, 4, 8, 0.94) 62%); }
+.ve-person strong { display: block; font: 800 25px / 1.05 var(--v-font-display); letter-spacing: -0.03em; }
+.ve-person small { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 6px; color: rgba(255, 255, 255, 0.82); font-size: 13.5px; line-height: 1.4; }
+.ve-person.is-more { border: 1px solid rgba(255, 255, 255, 0.2); }
+.ve-person.is-more > .velvet-icon { position: absolute; top: 24px; left: 18px; width: 40px; height: 40px; color: var(--glow); }
+.ve-person.is-more > span { background: none; }
+
+@media (max-width: 899px) {
+    #velvet-welcome { align-items: end; padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(20px + env(safe-area-inset-bottom, 0px)); }
+    .ve-scenes::after { background: linear-gradient(rgba(5, 4, 8, 0.16), rgba(5, 4, 8, 0.84) 46%, rgba(5, 4, 8, 0.94)); }
+    #velvet-welcome p { font-size: 16px; margin-bottom: 18px; }
+    .ve-progress { margin-bottom: 18px; }
+    .ve-choice { padding: 15px 18px; gap: 14px; }
+    .ve-choice strong { font-size: 17px; }
+    .ve-choice small { font-size: 14px; }
+    .ve-form { flex-direction: column; align-items: stretch; }
+    body.velvet-ui-active #velvet-welcome .ve-input { flex: none; }
+    .ve-form .vv-btn { justify-content: center; }
+    .ve-link { margin-top: 10px; }
+    .ve-more { margin: 10px 0 0; }
+    .ve-more.is-wide { flex: none; }
+    .ve-people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+    .ve-person { border-radius: 20px; }
+    .ve-person > span { padding: 50px 13px 13px; }
+    .ve-person strong { font-size: 20px; }
+    .ve-mode { align-items: flex-start; }
+    .ve-classic { display: none; }
+    .ve-classic-grid { grid-template-columns: 1fr; }
+    body.velvet-no-ai .ve-nudge, body.velvet-no-ai .has-stage .ve-nudge { left: 16px; right: 16px; top: 66px; width: auto; margin: 0; padding: 9px 9px 9px 17px; gap: 12px; justify-content: space-between; font-size: 13.5px; }
+    body.velvet-no-ai #velvet-home:not(.has-stage) .ve-nudge { margin: 12px 16px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ve-scenes img { animation: none; } }
+body.velvet-calm .ve-scenes img { animation: none; }
+
+body.velvet-ui-active.velvet-no-guide .vv-acts [data-a="guide"] { display: none; }
+
+/* A phone on its side has no room for the sentence above the name. */
+@media (max-height: 480px) {
+    body.velvet-no-ai .has-stage .ve-nudge { left: auto; width: auto; padding: 0; border: 0; background: none; }
+    body.velvet-no-ai .has-stage .ve-nudge > span { display: none; }
+}

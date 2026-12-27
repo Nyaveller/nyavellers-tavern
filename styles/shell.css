@@ -1,0 +1,688 @@
+/* ==========================================================================
+   Nyaveller’s Tavern — App Shell, Navigation Rail, Mobile Bottom Nav & View Routing
+   ========================================================================== */
+
+/* Critical mobile height fix: undo SillyTavern's html transform/perspective
+   which creates a containing block that collapses fixed elements to height: 0
+   on mobile viewports (e.g. 390x844). */
+html.velvet-html-active,
+html:has(body.velvet-ui-active) {
+    height: 100% !important;
+    height: 100dvh !important;
+    min-height: 100vh !important;
+    width: 100% !important;
+    overflow: hidden !important;
+    transform: none !important;
+    -webkit-transform: none !important;
+    perspective: none !important;
+    -webkit-perspective: none !important;
+    backface-visibility: visible !important;
+    -webkit-backface-visibility: visible !important;
+}
+
+body.velvet-ui-active {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    overflow-x: hidden;
+    min-height: 100dvh;
+    height: 100dvh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background: var(--v-bg);
+}
+
+/* Hide cluttered native SillyTavern chrome while keeping #top-settings-holder
+   structurally mounted so .drawer-content.openDrawer can render in our overlay. */
+body.velvet-ui-active #top-bar,
+body.velvet-ui-active #top-settings-holder .drawer-toggle,
+body.velvet-ui-active #sheldheader,
+body.velvet-ui-active #topInfoBar,
+body.velvet-ui-active #extensionTopBar {
+    display: none !important;
+}
+
+/* Hide leaked floating buttons across Velvet views */
+body.velvet-ui-active #stmb-memory-boundary-jump,
+body.velvet-ui-active .stmb_memory_boundary_button,
+body.velvet-ui-active:not(.velvet-view-chat) #scroll_to_top {
+    display: none !important;
+}
+
+body.velvet-ui-active #top-settings-holder {
+    position: static !important;
+    width: 0 !important;
+    height: 0 !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+    z-index: auto !important;
+    pointer-events: none !important;
+}
+
+body.velvet-ui-active #top-settings-holder > .drawer {
+    position: static !important;
+    width: 0 !important;
+    height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    pointer-events: none !important;
+}
+
+/* Subdue ST background layers under our obsidian canvas */
+body.velvet-ui-active #bg1,
+body.velvet-ui-active #bg_custom {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--v-t-slow);
+}
+
+body.velvet-ui-active.velvet-view-chat #bg1,
+body.velvet-ui-active.velvet-view-chat #bg_custom {
+    opacity: 0.16;
+    filter: saturate(0.75) brightness(0.45);
+}
+
+/* Hide floating UI layers when Velvet is NOT active */
+body:not(.velvet-ui-active) #velvet-shell,
+body:not(.velvet-ui-active) #velvet-drawer-backdrop,
+body:not(.velvet-ui-active) #velvet-modal-root {
+    display: none !important;
+}
+
+/* Base icon normalization */
+.velvet-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    display: block;
+    pointer-events: none;
+}
+
+/* Reset box-sizing inside Nyaveller’s Tavern surfaces */
+#velvet-shell,
+#velvet-shell *,
+#velvet-shell *::before,
+#velvet-shell *::after,
+#velvet-modal-root,
+#velvet-modal-root *,
+#velvet-restore-pill {
+    box-sizing: border-box;
+}
+
+/* Root Shell — non-blocking container so sibling #sheld remains interactive */
+body.velvet-ui-active #velvet-shell {
+    position: fixed;
+    inset: 0;
+    z-index: var(--v-z-shell);
+    pointer-events: none;
+    font-family: var(--v-font-sans);
+    color: var(--v-text);
+}
+
+body.velvet-ui-active #velvet-rail,
+body.velvet-ui-active #velvet-home,
+body.velvet-ui-active #velvet-settings,
+body.velvet-ui-active #velvet-chat-topbar,
+body.velvet-ui-active #velvet-bottom-nav {
+    pointer-events: auto;
+}
+
+/* Focus rings */
+body.velvet-ui-active #velvet-shell :focus-visible,
+body.velvet-ui-active #velvet-modal-root :focus-visible,
+#velvet-restore-pill:focus-visible {
+    outline: 2px solid var(--v-accent-ring);
+    outline-offset: 2px;
+}
+
+/* Refined dark custom scrollbars */
+body.velvet-ui-active #velvet-home,
+body.velvet-ui-active #velvet-settings,
+body.velvet-ui-active #chat,
+body.velvet-ui-active .drawer-content.openDrawer,
+body.velvet-ui-active .velvet-modal,
+body.velvet-ui-active .velvet-sheet {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+
+body.velvet-ui-active #velvet-home::-webkit-scrollbar,
+body.velvet-ui-active #velvet-settings::-webkit-scrollbar,
+body.velvet-ui-active #chat::-webkit-scrollbar,
+body.velvet-ui-active .drawer-content.openDrawer::-webkit-scrollbar,
+body.velvet-ui-active .velvet-modal::-webkit-scrollbar,
+body.velvet-ui-active .velvet-sheet::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+body.velvet-ui-active #velvet-home::-webkit-scrollbar-track,
+body.velvet-ui-active #velvet-settings::-webkit-scrollbar-track,
+body.velvet-ui-active #chat::-webkit-scrollbar-track,
+body.velvet-ui-active .drawer-content.openDrawer::-webkit-scrollbar-track,
+body.velvet-ui-active .velvet-modal::-webkit-scrollbar-track,
+body.velvet-ui-active .velvet-sheet::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+body.velvet-ui-active #velvet-home::-webkit-scrollbar-thumb,
+body.velvet-ui-active #velvet-settings::-webkit-scrollbar-thumb,
+body.velvet-ui-active #chat::-webkit-scrollbar-thumb,
+body.velvet-ui-active .drawer-content.openDrawer::-webkit-scrollbar-thumb,
+body.velvet-ui-active .velvet-modal::-webkit-scrollbar-thumb,
+body.velvet-ui-active .velvet-sheet::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+body.velvet-ui-active #velvet-home::-webkit-scrollbar-thumb:hover,
+body.velvet-ui-active #velvet-settings::-webkit-scrollbar-thumb:hover,
+body.velvet-ui-active #chat::-webkit-scrollbar-thumb:hover,
+body.velvet-ui-active .drawer-content.openDrawer::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.24);
+}
+
+/* ==========================================================================
+   Desktop Left Rail
+   ========================================================================== */
+body.velvet-ui-active #velvet-rail {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: var(--v-active-rail-w);
+    display: flex;
+    flex-direction: column;
+    padding: 18px 12px 14px;
+    background: var(--v-bg-elevated);
+    border-right: 1px solid var(--v-border-subtle);
+    z-index: var(--v-z-bar);
+    user-select: none;
+    overflow: hidden;
+    transition: width var(--v-t-base);
+}
+
+.velvet-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    padding: 8px 10px;
+    margin-bottom: 12px;
+    border-radius: var(--v-r-sm);
+    color: var(--v-text-strong);
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-brand:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+.velvet-brand:active {
+    background: var(--v-surface-active);
+}
+
+.velvet-brand-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--v-accent);
+    color: var(--v-on-accent);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.velvet-brand-mark svg {
+    width: 16px;
+    height: 16px;
+}
+
+.velvet-brand-name {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--v-text-strong);
+    white-space: nowrap;
+}
+
+.velvet-rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+.velvet-rail-spacer {
+    flex: 1 1 auto;
+}
+
+.velvet-nav-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    min-height: 40px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: var(--v-r-sm);
+    background: transparent;
+    color: var(--v-text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-align: left;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-nav-btn:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+.velvet-nav-btn:active {
+    background: var(--v-surface-active);
+}
+
+.velvet-nav-btn.is-active {
+    background: var(--v-accent-soft);
+    color: var(--v-text-strong);
+    font-weight: 600;
+}
+
+.velvet-nav-btn.is-active .velvet-icon {
+    color: var(--v-accent-text);
+}
+
+.velvet-nav-btn.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--v-accent);
+}
+
+.velvet-nav-btn .velvet-nav-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Rail bottom connection status pill */
+.velvet-status-pill {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: var(--v-r-md);
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface);
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    flex-shrink: 0;
+    color: var(--v-text-muted);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color var(--v-t-fast), background var(--v-t-fast);
+}
+
+.velvet-status-pill:hover {
+    border-color: var(--v-border-strong);
+    background: var(--v-surface-hover);
+    color: var(--v-text);
+}
+
+.velvet-status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--v-text-faint);
+    flex-shrink: 0;
+}
+
+.velvet-status-dot.is-online,
+.velvet-status-pill.is-online .velvet-status-dot {
+    background: var(--v-ok);
+    box-shadow: 0 0 0 3px var(--v-ok-soft);
+}
+
+.velvet-status-dot.is-offline,
+.velvet-status-pill.is-offline .velvet-status-dot {
+    background: var(--v-danger);
+    box-shadow: 0 0 0 3px var(--v-danger-soft);
+}
+
+.velvet-status-dot.is-typing {
+    background: var(--v-accent);
+    box-shadow: 0 0 0 3px var(--v-accent-soft);
+    animation: velvet-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes velvet-pulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.45;
+        transform: scale(0.86);
+    }
+}
+
+.velvet-status-text,
+#velvet-rail-model {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1 1 auto;
+}
+
+/* Compact icon rail (900px – 1179px) */
+@media (min-width: 900px) and (max-width: 1179px) {
+    body.velvet-ui-active #velvet-rail {
+        padding: 16px 10px 14px;
+        align-items: center;
+    }
+
+    .velvet-brand {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        margin-bottom: 12px;
+        justify-content: center;
+    }
+
+    .velvet-brand-name,
+    .velvet-nav-btn .velvet-nav-label,
+    .velvet-status-pill .velvet-status-text,
+    .velvet-status-pill #velvet-rail-model {
+        display: none;
+    }
+
+    .velvet-rail-nav {
+        width: 100%;
+        align-items: center;
+    }
+
+    .velvet-nav-btn {
+        width: 44px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0;
+        justify-content: center;
+    }
+
+    .velvet-nav-btn.is-active::before {
+        top: 10px;
+        bottom: 10px;
+    }
+
+    .velvet-status-pill {
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        justify-content: center;
+    }
+}
+
+/* ==========================================================================
+   Mobile Bottom Nav (< 900px)
+   ========================================================================== */
+body.velvet-ui-active #velvet-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 899px) {
+    body.velvet-ui-active #velvet-rail {
+        display: none;
+    }
+
+    body.velvet-ui-active #velvet-home,
+    body.velvet-ui-active #velvet-settings {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    body.velvet-ui-active #velvet-home::-webkit-scrollbar,
+    body.velvet-ui-active #velvet-settings::-webkit-scrollbar {
+        display: none;
+    }
+
+    body.velvet-ui-active #velvet-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        height: calc(var(--velvet-bottomnav-h) + env(safe-area-inset-bottom, 0px));
+        padding: 6px 8px env(safe-area-inset-bottom, 0px);
+        background: var(--v-bg-elevated);
+        border-top: 1px solid var(--v-border);
+        z-index: var(--v-z-bar);
+    }
+
+    body.velvet-ui-active.velvet-view-chat #velvet-bottom-nav {
+        display: none !important;
+    }
+
+    .velvet-tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 44px;
+        min-width: 44px;
+        padding: 4px 2px;
+        border: 0;
+        border-radius: var(--v-r-sm);
+        background: transparent;
+        color: var(--v-text-muted);
+        font-family: inherit;
+        font-size: 11px;
+        font-weight: 500;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        transition: color var(--v-t-fast), background var(--v-t-fast);
+    }
+
+    .velvet-tab-btn .velvet-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .velvet-tab-btn:active {
+        background: var(--v-surface-hover);
+    }
+
+    .velvet-tab-btn.is-active {
+        color: var(--v-accent-text);
+    }
+
+    .velvet-tab-btn.is-active .velvet-icon {
+        color: var(--v-accent-text);
+    }
+}
+
+/* ==========================================================================
+   View Toggling (Home / Chat / Settings)
+   ========================================================================== */
+body.velvet-ui-active #velvet-home,
+body.velvet-ui-active #velvet-settings,
+body.velvet-ui-active #velvet-chat-topbar {
+    display: none;
+}
+
+/* Home View */
+body.velvet-ui-active.velvet-view-home #velvet-home {
+    display: block;
+}
+
+body.velvet-ui-active.velvet-view-home #sheld {
+    display: none !important;
+}
+
+/* Settings View */
+body.velvet-ui-active.velvet-view-settings #velvet-settings {
+    display: block;
+}
+
+body.velvet-ui-active.velvet-view-settings #sheld {
+    display: none !important;
+}
+
+/* Chat View */
+body.velvet-ui-active.velvet-view-chat #velvet-chat-topbar {
+    display: flex;
+}
+
+body.velvet-ui-active.velvet-view-chat #sheld {
+    display: flex !important;
+    flex-direction: column;
+    position: fixed !important;
+    left: var(--v-active-rail-w) !important;
+    right: 0 !important;
+    top: var(--velvet-topbar-h) !important;
+    bottom: 0 !important;
+    width: auto !important;
+    max-width: none !important;
+    min-width: 0 !important;
+    height: auto !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    z-index: var(--v-z-chat) !important;
+    overflow: hidden !important;
+}
+
+/* Ensure Extension-TopInfoBar's .flexPatch class doesn't break #chat sizing */
+body.velvet-ui-active.velvet-view-chat #sheld.flexPatch {
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+body.velvet-ui-active.velvet-view-chat #sheld.flexPatch #chat {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+}
+
+/* Safe default if active before explicit view class is set */
+body.velvet-ui-active:not(.velvet-view-home):not(.velvet-view-chat):not(.velvet-view-settings) #velvet-home {
+    display: block;
+}
+
+body.velvet-ui-active:not(.velvet-view-home):not(.velvet-view-chat):not(.velvet-view-settings) #sheld {
+    display: none !important;
+}
+
+/* ==========================================================================
+   Floating Restore Pill (Classic ST -> Nyaveller’s Tavern)
+   ========================================================================== */
+#velvet-restore-pill {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    z-index: 9500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(18, 18, 25, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: #efedf7;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    transition: transform 140ms ease, background 140ms ease, border-color 140ms ease;
+}
+
+#velvet-restore-pill:hover {
+    background: #1d1a2c;
+    border-color: rgba(109, 78, 224, 0.55);
+    transform: translateY(-1px);
+}
+
+#velvet-restore-pill .velvet-icon {
+    width: 15px;
+    height: 15px;
+    color: #a992ff;
+}
+
+body.velvet-ui-active #velvet-restore-pill {
+    display: none !important;
+}
+
+/* ==========================================================================
+   Reduced Motion Respect
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+    body.velvet-ui-active #velvet-shell,
+    body.velvet-ui-active #velvet-shell *,
+    body.velvet-ui-active #velvet-modal-root,
+    body.velvet-ui-active #velvet-modal-root *,
+    body.velvet-ui-active #velvet-drawer-backdrop,
+    body.velvet-ui-active .drawer-content.openDrawer,
+    body.velvet-ui-active #chat .mes,
+    body.velvet-ui-active #chat .mes *,
+    body.velvet-ui-active #send_form,
+    body.velvet-ui-active #send_form *,
+    body.velvet-ui-active #bg1,
+    body.velvet-ui-active #bg_custom,
+    #velvet-restore-pill {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+
+    body.velvet-ui-active .velvet-status-dot.is-typing {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+    }
+}

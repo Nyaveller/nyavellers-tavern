@@ -1,0 +1,976 @@
+/* Nyaveller’s Tavern: buttons, modals, sheets and the image studio */
+
+/* Buttons */
+.velvet-btn-primary,
+.velvet-btn-secondary,
+.velvet-btn-ghost,
+.velvet-btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: var(--v-r-pill);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast), transform var(--v-t-fast);
+}
+
+.velvet-btn-primary .velvet-icon,
+.velvet-btn-secondary .velvet-icon,
+.velvet-btn-ghost .velvet-icon,
+.velvet-btn-danger .velvet-icon {
+    width: 16px;
+    height: 16px;
+}
+
+.velvet-btn-primary {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--v-accent);
+    color: var(--v-on-accent);
+}
+
+.velvet-btn-primary:hover {
+    background: var(--v-accent-hover);
+}
+
+.velvet-btn-primary:active {
+    background: var(--v-accent-pressed);
+    transform: scale(0.98);
+}
+
+.velvet-btn-secondary {
+    border: 1px solid var(--v-border);
+    background: var(--v-surface);
+    color: var(--v-text-strong);
+}
+
+.velvet-btn-secondary:hover {
+    background: var(--v-surface-hover);
+    border-color: var(--v-border-strong);
+}
+
+.velvet-btn-ghost {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--v-text-muted);
+}
+
+.velvet-btn-ghost:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+.velvet-btn-danger {
+    border: 1px solid rgba(224, 93, 103, 0.3);
+    background: var(--v-danger-soft);
+    color: var(--v-danger-text);
+}
+
+.velvet-btn-danger:hover {
+    background: rgba(224, 93, 103, 0.24);
+}
+
+@media (max-width: 639px) {
+    .velvet-btn-primary,
+    .velvet-btn-secondary {
+        min-height: 42px;
+        padding: 0 14px;
+    }
+}
+
+/* ==========================================================================
+   Continue Chatting Row
+   ========================================================================== */
+.velvet-section-label {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--v-text-faint);
+}
+
+.velvet-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: var(--v-r-pill);
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface);
+    color: var(--v-text-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+    scroll-snap-align: start;
+    cursor: pointer;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-chip:hover {
+    background: var(--v-surface-hover);
+    border-color: var(--v-border-strong);
+    color: var(--v-text-strong);
+}
+
+.velvet-chip.is-active {
+    background: var(--v-accent-soft);
+    border-color: var(--v-accent-border);
+    color: var(--v-accent-text);
+    font-weight: 600;
+}
+
+.velvet-chip .velvet-icon {
+    width: 14px;
+    height: 14px;
+}
+
+/* ==========================================================================
+   Modals & Sheets (#velvet-modal-root)
+   ========================================================================== */
+body.velvet-ui-active #velvet-modal-root {
+    position: fixed;
+    inset: 0;
+    z-index: var(--v-z-modal);
+    pointer-events: none;
+}
+
+body.velvet-ui-active #velvet-modal-root:not(:empty) {
+    pointer-events: auto;
+}
+
+.velvet-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: var(--v-overlay-scrim);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: var(--v-z-modal);
+    animation: velvet-fade-in 160ms var(--v-ease);
+}
+
+.velvet-modal,
+.velvet-sheet {
+    position: relative;
+    width: min(560px, 100%);
+    max-height: min(86dvh, 760px);
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 20px;
+    border: 1px solid var(--v-border-strong);
+    background: var(--v-bg-elevated) !important;
+    box-shadow: var(--v-shadow-lg);
+    color: var(--v-text);
+    display: flex;
+    flex-direction: column;
+    animation: velvet-pop-in 190ms var(--v-ease);
+}
+
+.velvet-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--v-border-subtle);
+}
+
+.velvet-modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--v-text-strong);
+}
+
+.velvet-modal-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--v-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-modal-close:hover {
+    background: var(--v-surface-hover);
+    color: var(--v-text-strong);
+}
+
+.velvet-modal-body {
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.velvet-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px 18px;
+    border-top: 1px solid var(--v-border-subtle);
+    flex-wrap: wrap;
+}
+
+/* Add Bot Action Grid */
+.velvet-action-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+@media (max-width: 520px) {
+    .velvet-action-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.velvet-action-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 16px;
+    border-radius: 14px;
+    border: 1px solid var(--v-border);
+    background: var(--v-surface);
+    color: var(--v-text);
+    text-align: left;
+    cursor: pointer;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), transform var(--v-t-fast);
+}
+
+.velvet-action-card:hover {
+    background: var(--v-surface-hover);
+    border-color: var(--v-accent-border);
+    transform: translateY(-1px);
+}
+
+.velvet-action-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--v-accent-soft);
+    border: 1px solid var(--v-accent-border);
+    color: var(--v-accent-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.velvet-action-card-title {
+    margin: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--v-text-strong);
+}
+
+.velvet-action-card-desc {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--v-text-muted);
+}
+
+.velvet-preview-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+/* Tools Sheet (Composer '+' & Chat Topbar Tools) */
+body.velvet-ui-active .velvet-tools-sheet {
+    width: min(640px, 100%);
+}
+
+.velvet-tools-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (max-width: 639px) {
+    .velvet-tools-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.velvet-tool-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 46px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface);
+    color: var(--v-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.25;
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-tool-item:hover {
+    background: var(--v-surface-hover);
+    border-color: var(--v-border-strong);
+    color: var(--v-text-strong);
+}
+
+.velvet-tool-item .velvet-icon {
+    width: 17px;
+    height: 17px;
+    color: var(--v-accent-text);
+    flex-shrink: 0;
+}
+
+.velvet-tool-item:disabled,
+.velvet-tool-item.is-unavailable {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.velvet-tool-item:disabled:hover,
+.velvet-tool-item.is-unavailable:hover {
+    background: var(--v-surface);
+    border-color: var(--v-border-subtle);
+    color: var(--v-text);
+}
+
+/* Custom Image Prompt Studio Modal */
+body.velvet-ui-active .velvet-modal.velvet-image-modal {
+    width: min(560px, 100%);
+    max-width: 560px;
+    max-height: 88dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--v-bg-elevated) !important;
+    opacity: 1 !important;
+    isolation: isolate;
+    z-index: 2;
+}
+
+.velvet-image-modal .velvet-modal-header,
+.velvet-image-modal .velvet-modal-footer {
+    flex: 0 0 auto;
+    background: var(--v-bg-elevated);
+}
+
+.velvet-image-modal .velvet-modal-body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+}
+
+.velvet-image-modal .velvet-modal-body > * {
+    flex-shrink: 0;
+}
+
+.velvet-image-meta {
+    margin: 3px 0 0;
+    font-size: 12.5px;
+    color: var(--v-text-muted);
+}
+
+.velvet-image-quick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.velvet-image-quick-row .velvet-chip {
+    height: 34px;
+    padding: 0 12px;
+    font-size: 12.5px;
+}
+
+.velvet-image-textarea {
+    width: 100%;
+    min-height: 106px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--v-border);
+    background: var(--v-surface);
+    color: var(--v-text-strong);
+    font-family: var(--v-font-sans);
+    font-size: 14px;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color var(--v-t-fast), box-shadow var(--v-t-fast);
+}
+
+.velvet-image-textarea::placeholder {
+    color: var(--v-text-faint);
+}
+
+.velvet-image-textarea:focus {
+    outline: none !important;
+    border-color: var(--v-accent-border) !important;
+    box-shadow: 0 0 0 3px var(--v-accent-soft) !important;
+}
+
+.velvet-image-controls {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.velvet-image-style-wrap {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.velvet-image-select {
+    width: 100%;
+    height: 40px !important;
+    padding: 0 34px 0 12px !important;
+    margin: 0 !important;
+    line-height: 38px !important;
+    border-radius: 11px !important;
+    border: 1px solid var(--v-border) !important;
+    background-color: var(--v-surface) !important;
+    color: var(--v-text-strong) !important;
+    font-family: var(--v-font-sans) !important;
+    font-size: 13.5px !important;
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-opacity='0.58' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 12px center !important;
+    background-size: 14px 14px !important;
+    cursor: pointer;
+}
+
+.velvet-image-select:focus {
+    outline: none;
+    border-color: var(--v-accent-border) !important;
+    box-shadow: 0 0 0 3px var(--v-accent-soft);
+}
+
+.velvet-image-settings-btn {
+    height: 40px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    border: 1px solid var(--v-border);
+    background: var(--v-surface);
+}
+
+.velvet-image-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface);
+    cursor: pointer;
+}
+
+.velvet-image-toggle-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.velvet-image-toggle-text strong {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--v-text-strong);
+}
+
+.velvet-image-toggle-text small {
+    font-size: 12px;
+    color: var(--v-text-muted);
+    line-height: 1.35;
+}
+
+/* Fast Image Engine Switcher (inside .velvet-image-modal) */
+.velvet-engine-disclosure {
+    border-radius: 13px;
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface);
+    overflow: hidden;
+    transition: border-color var(--v-t-fast);
+}
+
+.velvet-engine-disclosure[open] {
+    border-color: var(--v-border);
+}
+
+.velvet-engine-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 46px;
+    padding: 10px 14px;
+    color: var(--v-text-strong);
+    font-family: var(--v-font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+    transition: background var(--v-t-fast);
+}
+
+.velvet-engine-summary::-webkit-details-marker {
+    display: none;
+}
+
+.velvet-engine-summary:hover {
+    background: var(--v-surface-hover);
+}
+
+.velvet-engine-summary:focus-visible {
+    outline: 2px solid var(--v-accent-ring);
+    outline-offset: -2px;
+}
+
+.velvet-engine-summary-title,
+.velvet-engine-summary-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.velvet-engine-summary-left .velvet-icon {
+    width: 15px;
+    height: 15px;
+    color: var(--v-accent-text);
+    flex-shrink: 0;
+}
+
+.velvet-engine-summary-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.velvet-engine-chevron {
+    width: 15px;
+    height: 15px;
+    color: var(--v-text-muted);
+    flex-shrink: 0;
+    transition: transform var(--v-t-fast), color var(--v-t-fast);
+}
+
+.velvet-engine-summary:hover .velvet-engine-chevron {
+    color: var(--v-text-strong);
+}
+
+.velvet-engine-disclosure[open] > .velvet-engine-summary .velvet-engine-chevron {
+    transform: rotate(180deg);
+}
+
+.velvet-engine-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: var(--v-r-pill);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    border: 1px solid var(--v-border);
+    background: var(--v-bg-elevated);
+    color: var(--v-text-muted);
+}
+
+.velvet-engine-badge.is-free {
+    color: var(--v-text-muted);
+    background: var(--v-bg-elevated);
+    border-color: var(--v-border);
+}
+
+.velvet-engine-badge.is-fast {
+    color: var(--v-accent-text);
+    background: var(--v-accent-soft);
+    border-color: var(--v-accent-border);
+}
+
+.velvet-engine-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 12px 14px 14px;
+    border-top: 1px solid var(--v-border-subtle);
+}
+
+.velvet-engine-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+}
+
+@media (max-width: 480px) {
+    .velvet-engine-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .velvet-engine-card,
+    .velvet-engine-option {
+        padding: 8px 9px;
+        min-height: 52px;
+    }
+}
+
+.velvet-engine-card.is-active {
+    border-color: var(--v-accent-text);
+    box-shadow: inset 0 0 0 1px var(--v-accent-border);
+}
+
+.velvet-engine-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.velvet-engine-active-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 17px;
+    padding: 0 6px;
+    border-radius: var(--v-r-pill);
+    background: var(--v-accent-soft);
+    border: 1px solid var(--v-accent-border);
+    color: var(--v-accent-text);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    flex-shrink: 0;
+}
+
+.velvet-engine-current-note {
+    font-size: 11.5px;
+    color: var(--v-text-muted);
+    line-height: 1.3;
+}
+
+.velvet-engine-current-note strong {
+    color: var(--v-text-strong);
+    font-weight: 600;
+}
+
+.velvet-engine-option,
+.velvet-engine-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    border: 1px solid var(--v-border);
+    background: var(--v-bg-elevated);
+    color: var(--v-text);
+    font-family: var(--v-font-sans);
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: background var(--v-t-fast), border-color var(--v-t-fast);
+}
+
+.velvet-engine-option:hover,
+.velvet-engine-card:hover {
+    background: var(--v-surface-hover);
+    border-color: var(--v-border-strong);
+}
+
+.velvet-engine-option.is-selected,
+.velvet-engine-card.is-selected {
+    background: var(--v-accent-soft);
+    border-color: var(--v-accent-border);
+}
+
+.velvet-engine-option:focus-visible,
+.velvet-engine-card:focus-visible {
+    outline: 2px solid var(--v-accent-ring);
+    outline-offset: 2px;
+}
+
+.velvet-engine-option-top,
+.velvet-engine-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+}
+
+.velvet-engine-option-name,
+.velvet-engine-card-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--v-text-strong);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.velvet-engine-card-cost {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--v-text-muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.velvet-engine-option.is-selected .velvet-engine-option-name,
+.velvet-engine-card.is-selected .velvet-engine-card-name,
+.velvet-engine-card.is-selected .velvet-engine-card-cost {
+    color: var(--v-accent-text);
+}
+
+.velvet-engine-option-desc,
+.velvet-engine-card-sub {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--v-text-muted);
+}
+
+.velvet-engine-key-box {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 12px;
+    border-radius: 11px;
+    border: 1px solid var(--v-border-subtle);
+    background: var(--v-surface-inset);
+    min-width: 0;
+}
+
+.velvet-engine-key-box label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--v-text-strong);
+}
+
+.velvet-engine-input-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.velvet-engine-key-box input[type="password"],
+.velvet-engine-key-box input[type="text"],
+.velvet-engine-input {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    height: 40px;
+    padding: 0 12px;
+    border-radius: 9px;
+    border: 1px solid var(--v-border);
+    background: var(--v-bg-elevated);
+    color: var(--v-text-strong);
+    font-family: var(--v-font-sans);
+    font-size: 14px;
+    outline: none;
+    transition: border-color var(--v-t-fast), box-shadow var(--v-t-fast);
+}
+
+.velvet-engine-key-box input[type="password"]::placeholder,
+.velvet-engine-key-box input[type="text"]::placeholder,
+.velvet-engine-input::placeholder {
+    color: var(--v-text-faint);
+}
+
+.velvet-engine-key-box input[type="password"]:focus,
+.velvet-engine-key-box input[type="text"]:focus,
+.velvet-engine-input:focus {
+    border-color: var(--v-accent-border);
+    box-shadow: 0 0 0 3px var(--v-accent-soft);
+}
+
+.velvet-engine-key-help,
+.velvet-engine-hint {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--v-text-muted);
+}
+
+.velvet-engine-saved {
+    font-size: 11.5px;
+    color: var(--v-accent-text);
+    line-height: 1.35;
+}
+
+.velvet-engine-key-help a,
+.velvet-engine-link {
+    color: var(--v-accent-text);
+    text-decoration-color: var(--v-accent-border);
+    text-underline-offset: 2px;
+}
+
+.velvet-engine-action {
+    height: 40px;
+    padding: 0 14px;
+    font-size: 12.5px;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.velvet-engine-key-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.velvet-engine-key-actions .velvet-btn-primary,
+.velvet-engine-key-actions .velvet-btn-secondary {
+    height: 36px;
+    padding: 0 14px;
+    font-size: 12.5px;
+}
+
+@media (max-width: 639px) {
+    .velvet-engine-input-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .velvet-engine-key-box input[type="password"],
+    .velvet-engine-key-box input[type="text"],
+    .velvet-engine-input {
+        font-size: 16px; /* Prevents iOS auto-zoom */
+        height: 44px;
+    }
+
+    .velvet-engine-action,
+    .velvet-engine-key-actions .velvet-btn-primary,
+    .velvet-engine-key-actions .velvet-btn-secondary {
+        min-height: 42px;
+        flex: 1 1 auto;
+    }
+}
+
+/* Mobile bottom-sheet presentation */
+@media (max-width: 639px) {
+    .velvet-modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .velvet-modal,
+    .velvet-sheet,
+    body.velvet-ui-active .velvet-modal.velvet-image-modal {
+        width: 100%;
+        max-width: 100%;
+        max-height: 88dvh;
+        overflow: hidden;
+        border-radius: 20px 20px 0 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-right: 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        animation: velvet-sheet-up 220ms var(--v-ease);
+    }
+
+    body.velvet-ui-active .velvet-modal.velvet-preview-modal,
+    body.velvet-ui-active .velvet-tools-sheet {
+        width: 100%;
+        max-width: 100%;
+        max-height: 88dvh;
+        overflow-y: auto;
+        border-radius: 20px 20px 0 0;
+        border-bottom: 0;
+        border-left: 0;
+        border-right: 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+        animation: velvet-sheet-up 220ms var(--v-ease);
+    }
+
+    .velvet-image-textarea {
+        font-size: 16px;
+    }
+
+    .velvet-image-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .velvet-preview-hero {
+        gap: 14px;
+        padding: 18px 16px 16px;
+    }
+
+    .velvet-preview-portrait {
+        width: 84px;
+        height: 112px;
+    }
+
+    .velvet-preview-name {
+        font-size: 19px;
+    }
+}
+
+@keyframes velvet-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes velvet-pop-in {
+    from { transform: translateY(10px) scale(0.985); }
+    to { transform: translateY(0) scale(1); }
+}
+
+@keyframes velvet-sheet-up {
+    from { transform: translateY(28px); }
+    to { transform: translateY(0); }
+}

@@ -1,0 +1,34 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please remove API keys and private chats from text and screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the steps, what you expected, and what you saw instead.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: SillyTavern version
+      placeholder: 1.20.1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: Windows 11, Firefox
+    validations:
+      required: true
+  - type: checkboxes
+    id: check
+    attributes:
+      label: Before you submit
+      options:
+        - label: The problem does not happen after selecting "Switch to classic" in Settings
