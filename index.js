@@ -23,9 +23,11 @@ import { icon } from './src/icons.js';
 import { createLibrary } from './src/library.js';
 import { morph } from './src/morph.js';
 import { blendColor, fadePicture, initMotion } from './src/motion.js';
+import { holdStillForMemories } from './src/memory-scroll.js';
 import { createPanel } from './src/panel.js';
 import { softenErrors } from './src/plain-errors.js';
 import { getActivePersona, openPersonaPicker } from './src/personas.js';
+import { createPostHistory } from './src/post-history.js';
 import { createProfileView } from './src/profile.js';
 import { createSettingsHub } from './src/settings-hub.js';
 import { initVoices } from './src/voices.js';
@@ -72,6 +74,7 @@ const FLAGS = {
 const LOOK_VERSION = 2;
 const FONT = { value: 15, min: 14, max: 22 };
 
+let postHistory = null;
 let currentView = 'home';
 const viewStack = [];
 let initialized = false;
@@ -597,6 +600,7 @@ function onKeydown(e, api) {
 function buildShell() {
     if (document.getElementById('velvet-shell')) return;
 
+    postHistory = createPostHistory({ getContext, getSettings, saveSettings });
     const api = {
         getContext, getSettings, setSetting, setView, getView: () => currentView, goBack, openProfile,
         openDrawer: (id, options) => settingsHub?.openDrawer(id, options),
@@ -609,6 +613,7 @@ function buildShell() {
         openPersonaPicker: () => openPersonaPicker(api),
         openJoin: (item) => chatShell.cast.open(item),
         getCast: () => chatShell.cast,
+        postHistory,
         openAddBotModal: () => openAddBotModal(api),
         showTag: (tag) => homeView.showTag(tag),
         surprise: () => homeView.surprise(),
@@ -678,6 +683,7 @@ function buildShell() {
     softenErrors(api);
     if (getSettings().enabled) skipNativeWelcome(api).then((seen) => { isNewInstall = seen; });
     initMotion(api);
+    holdStillForMemories();
 }
 
 let lastEngineCheck = 0;
@@ -736,10 +742,16 @@ function bindEvents() {
         chatShell.messages.settle();
         queueRecents(4000);
     });
-    on(et.GENERATION_STARTED, (_type, _options, dryRun) => !dryRun && chatShell.setGenerating(true));
+    // After commands: a message that was only a command never gets a reply, so nothing would end it.
+    on(et.GENERATION_AFTER_COMMANDS, (_type, _options, dryRun) => !dryRun && chatShell.setGenerating(true));
     on([et.GENERATION_ENDED, et.GENERATION_STOPPED], () => chatShell.setGenerating(false));
     on(et.GROUP_MEMBER_DRAFTED, (index) => chatShell.cast.setSpeaker(index));
-    on(et.GROUP_WRAPPER_FINISHED, () => chatShell.cast.setSpeaker(null));
+    on(et.GROUP_WRAPPER_FINISHED, () => {
+        chatShell.cast.setSpeaker(null);
+        // With "Only when I tap" nobody answers a message, so SillyTavern never says a reply ended.
+        chatShell.setGenerating(false);
+    });
+    on(et.CHARACTER_RENAMED, (from, to) => postHistory.renamed(from, to));
     on(et.GENERATION_AFTER_COMMANDS, () => chatShell.messages.settle());
     on(et.PERSONA_CHANGED, () => {
         refreshRail();

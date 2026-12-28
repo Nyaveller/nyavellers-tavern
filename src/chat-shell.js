@@ -1,3 +1,4 @@
+import * as core from '../../../../../script.js';
 import { createCast } from './cast.js';
 import { openGuide } from './guide.js';
 import { icon } from './icons.js';
@@ -1112,7 +1113,8 @@ export function createChatShell(ctxApi) {
         else if (r === 'guide') openGuide(ctxApi);
         else triggerNativeClick('#option_impersonate');
     }
-    const busy = () => isGenerating || isGenerationActive();
+    // Ask SillyTavern itself: a missed event must never lock the buttons.
+    const busy = () => core.isGenerating() || isGenerationActive();
     const cast = createCast(ctxApi, { busy, disconnected: isComposerDisconnected });
     const messages = createMessages(ctxApi, { busy, rewrite: () => reply('rewrite'), more: () => reply('continue'), guide: () => reply('guide') });
 
