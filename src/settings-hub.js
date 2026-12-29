@@ -138,6 +138,9 @@ const CREATOR = [
     { key: 'creatorNews', type: 'switch', label: 'News about new bots', desc: 'A small note in your library, shown once. Never inside chats' },
     { key: 'creatorAdult', type: 'switch', label: 'Include 18+ bots from the creator', desc: 'They follow the 18+ choice for Discover above, so they stay blurred if that is set to Blurred' },
 ];
+const UPDATES = [
+    { key: 'updateNews', type: 'switch', label: 'Tell me about new versions', desc: 'Asks GitHub once a day and shows a small note in your library. Nothing installs by itself' },
+];
 const CHAT = [
     { key: 'chatLayout', full: true, type: 'choice', label: 'Message layout', desc: 'How each turn is laid out', options: [['scene', 'Scene'], ['story', 'Story'], ['bubbles', 'Bubbles'], ['cards', 'Cards']] },
     { key: 'portrait', full: true, type: 'choice', label: 'Portrait size', desc: 'Pictures beside messages. Scene always keeps them small', options: [['small', 'Small'], ['large', 'Large'], ['none', 'Hidden']] },
@@ -236,6 +239,11 @@ export function createSettingsHub(ctxApi) {
             <section class="is-full">
                 <h2>Pictures, voice and memory</h2>
                 <div class="velvet-settings-grid">${ESSENTIAL_DRAWERS.filter((d) => d.expandSelector).map(renderDrawerTile).join('')}</div>
+            </section>
+            <section>
+                <h2>Updates</h2>
+                <div class="vv-rows"><div class="vv-row" data-row="updateVersion"><div><span class="vv-row-label">Version</span><small></small></div><button type="button" class="vv-btn">Check now</button></div>
+                    ${UPDATES.map(controlHtml).join('')}</div>
             </section>
             <section class="is-full">
                 <h2>Classic SillyTavern</h2>

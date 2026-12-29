@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- A small note in the library when a new version is out, with what changed and a button to update
+- The installed version and the switch for these notes are in Settings, under Updates
+
 ## 1.0.1
 
 - Shared chats no longer get stuck on "Someone is already talking" after choosing "Only when I tap"

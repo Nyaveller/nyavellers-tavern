@@ -30,6 +30,7 @@ import { getActivePersona, openPersonaPicker } from './src/personas.js';
 import { createPostHistory } from './src/post-history.js';
 import { createProfileView } from './src/profile.js';
 import { createSettingsHub } from './src/settings-hub.js';
+import { createUpdates } from './src/updates.js';
 import { initVoices } from './src/voices.js';
 import { createWelcome, skipNativeWelcome } from './src/welcome.js';
 import { FALLBACK_AVATAR, escapeHtml, formatRelativeTime, getActiveModelLabel, isApiConnected, showToast } from './src/utils.js';
@@ -69,6 +70,7 @@ const FLAGS = {
     creatorShow: { value: true },
     creatorNews: { value: true },
     creatorAdult: { value: false },
+    updateNews: { value: true },
 };
 /** Raise when the default look changes enough that saved chat choices should move with it. */
 const LOOK_VERSION = 2;
@@ -84,6 +86,7 @@ let profileView = null;
 let discoverView = null;
 let creator = null;
 let creatorPage = null;
+let updates = null;
 let chatsView = null;
 let chatShell = null;
 let panel = null;
@@ -179,6 +182,7 @@ function setSetting(key, value) {
         syncCharacterColor();
     }
     if (key === 'discoverAdult') discoverView?.syncSettings();
+    if (key === 'updateNews') updates?.load();
     if (key === 'mode') refreshAll();
     if (key.startsWith('creator') || key === 'discoverAdult') creator?.load({ force: true });
     return undefined;
@@ -660,6 +664,9 @@ function buildShell() {
         settingsHub.element, scrim, panel.element, leaveImmersive, buildBottomNav(api));
     document.body.appendChild(shellEl);
     creator.mountStrip(homeView.element.querySelector('.vv-home-body'));
+    updates = createUpdates(api);
+    updates.mountStrip(homeView.element.querySelector('.vv-home-body'));
+    updates.mountSettings(settingsHub.element);
 
     modalRootEl = document.createElement('div');
     modalRootEl.id = 'velvet-modal-root';
@@ -696,6 +703,8 @@ function checkImageEngine() {
 
 function bindEvents() {
     document.addEventListener('visibilitychange', checkImageEngine);
+    // For people who leave the page open for days. It only asks GitHub when a day has passed.
+    document.addEventListener('visibilitychange', () => !document.hidden && updates?.load());
     const ctx = getContext();
     const es = ctx?.eventSource;
     const et = ctx?.eventTypes || ctx?.event_types;
@@ -719,6 +728,7 @@ function bindEvents() {
         queueRecents(0);
         if (getSettings().enabled) welcome.begin(isNewInstall);
         creator.load();
+        updates.load();
     });
     on(et.CHAT_CHANGED, () => {
         checkImageEngine();

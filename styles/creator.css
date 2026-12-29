@@ -76,3 +76,12 @@ body.velvet-ui-active:not(.velvet-view-chat) [data-view].has-news::after { conte
 
 /* The poster cards made every .vv-card-art absolute, which put the preview's picture on top of the name. */
 .vd-sheet .vd-sheet-art { position: relative; inset: auto; }
+
+/* A newer version is out (updates.js). It borrows the news line above. */
+.vu-news { margin-bottom: 24px; }
+.vu-mark { display: grid; place-items: center; height: 54px; background: var(--v-accent-soft); color: var(--v-accent-text); }
+.vu-mark .velvet-icon { width: 26px; height: 26px; }
+.vu-notes { margin: 0; padding-left: 20px; display: grid; gap: 8px; color: var(--v-text); font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+.vu-status { margin: 0; color: var(--v-text-muted); font-size: 14px; line-height: 1.5; }
+.vu-dialog .vv-btn { min-height: 44px; text-decoration: none; }
+.vu-dialog .vv-btn:disabled { opacity: 0.6; cursor: default; }

@@ -81,7 +81,11 @@ node tools/helper.mjs install "/path/to/SillyTavern"
 
 ## Updating
 
-Open **Extensions**, select **Manage extensions**, and use the update button next to Nyaveller’s Tavern. Then reload the page.
+When a new version is out, a small note appears in your library. Select **See what's new**, then **Update now**, and reload the page when it asks. Nothing is installed without you.
+
+You can also check at any time in **Settings**, **Updates**. The note can be turned off there.
+
+Versions before 1.1.0 do not have this note. To update from one of those, open **Extensions**, select **Manage extensions**, and use the update button next to Nyaveller’s Tavern. Then reload the page.
 
 If Discover reports that its helper is out of date, run the Discover setup again and restart SillyTavern.
 
@@ -104,6 +108,7 @@ There are no accounts, no analytics, and no servers operated by this project. Th
 | --- | --- | --- |
 | You connect an AI service | The service you choose | Your key during setup, and your chats when you use it, as in any SillyTavern installation |
 | You generate a picture | The picture service you choose | The picture description |
+| The page is open, at most once a day | GitHub, to read this project's changelog and see if there is a new version. Can be turned off in Settings | Your IP address |
 | You open Discover | Chub, Wyvern and Pygmalion | Your search and your IP address |
 | Discover is enabled | Chub, or a public news file, at most every 6 hours, to look for the creator's new characters | Your IP address |
 | You select **Show** on hidden pictures in a character's notes | The websites that host those pictures | Your IP address |
